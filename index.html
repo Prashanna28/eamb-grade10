@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python Lab Hub · Ekata Awasiya Madhyamik Bidhyalaya</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Skulpt Interpreter and Standard Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+  
+  <!-- Firebase Compat Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="questions.js"></script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --indigo: #4f46e5;
+      --indigo-light: #eef2ff;
+      --indigo-dark: #4338ca;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --ink: #1e293b;
+      --ink-soft: #64748b;
+      --line: #e2e8f0;
+      --shadow: 0 10px 30px -12px rgba(30, 41, 59, 0.14);
+      --shadow-sm: 0 4px 14px -6px rgba(30, 41, 59, 0.10);
+      --radius: 16px;
+      --mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--indigo-dark);
+      outline-offset: 2px;
+    }
+
+    /* Toast Container styling */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ============ AUTH OVERLAY SYSTEM ============ */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+    }
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .auth-logo {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, var(--indigo), #818cf8);
+      border-radius: 14px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .auth-brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .auth-brand p { font-size: 13px; color: var(--ink-soft); }
+
+    .auth-view { display: none; }
+    .auth-view.active { display: block; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-input:focus { border-color: var(--indigo); }
+    
+    .avatar-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .avatar-opt {
+      border: 2px solid var(--line);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .avatar-opt.selected { border-color: var(--indigo); background: var(--indigo-light); }
+
+    .auth-btn {
+      width: 100%;
+      background: var(--indigo);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14.5px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s ease;
+    }
+    .auth-btn:hover { background: var(--indigo-dark); }
+    
+    .auth-switch {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .auth-switch button {
+      background: none;
+      border: none;
+      color: var(--indigo);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .auth-switch button:hover { text-decoration: underline; }
+
+    /* ============ MAIN APPLICATION SHELL ============ */
+    .app-shell { display: none; min-height: 100vh; }
+    .app-shell.authenticated { display: flex; }
+
+    /* Sidebar Shell Configuration */
+    .sidebar {
+      width: 250px;
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+      transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--indigo), #818cf8);
+      color: #fff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .brand-text h2 { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-text p { font-size: 11px; color: var(--ink-soft); }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      text-align: left;
+      width: 100%;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--indigo-light); color: var(--ink); }
+    .nav-item.active { background: var(--indigo-light); color: var(--indigo); font-weight: 600; }
+    .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
+    
+    .main-viewport { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    
+    /* Dynamic Top Navigation Bar */
+    .top-bar {
+      height: 72px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+    .user-greeting h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .user-greeting p { font-size: 12px; color: var(--ink-soft); }
+    
+    .metrics-cluster { display: flex; align-items: center; gap: 16px; }
+    .progress-tracker-pill {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 6px 14px 6px 8px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .profile-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--indigo-light);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .content-frame { padding: 32px; flex: 1; overflow-y: auto; }
+    .view-view { display: none; }
+    .view-view.active { display: block; }
+
+    /* ============ WORKSPACE PANELS ============ */
+    .hero-banner {
+      background: var(--indigo-light);
+      border: 1px solid rgba(79, 70, 229, 0.15);
+      color: var(--indigo-dark);
+      padding: 28px 32px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+    }
+    .hero-banner h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; color: var(--indigo-dark); }
+    .hero-banner p { font-size: 14px; opacity: 0.9; color: var(--indigo); }
+
+    .grid-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .metric-title { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .metric-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+    
+    .launch-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .launch-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .launch-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--indigo); }
+    .launch-card span { font-size: 24px; display: block; margin-bottom: 12px; }
+    .launch-card h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+    .launch-card p { font-size: 12px; color: var(--ink-soft); }
+
+    /* ============ CURRICULUM ACCORDION LAYOUT ============ */
+    .accordion-stack { display: flex; flex-direction: column; gap: 12px; }
+    .chapter-node { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .chapter-trigger {
+      width: 100%;
+      padding: 20px 24px;
+      background: none;
+      border: none;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chapter-meta h3 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 2px; color: var(--ink); }
+    .chapter-meta p { font-size: 12.5px; color: var(--ink-soft); }
+    .chapter-indicator { display: flex; align-items: center; gap: 12px; }
+    .status-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--line); color: var(--ink-soft); }
+    .status-chip.complete { background: var(--green-light); color: var(--green); }
+    .chevron-icon { font-size: 14px; transition: transform 0.2s ease; color: var(--ink-soft); }
+    
+    .chapter-node.expanded .chevron-icon { transform: rotate(180deg); }
+    .chapter-content { max-height: 0; overflow: hidden; transition: max-height 0.25s cubic-bezier(0.16, 1, 0.3, 1); background: #fafafa; }
+    .chapter-node.expanded .chapter-content { max-height: 1200px; overflow-y: auto; }
+    .chapter-body { padding: 24px; border-top: 1px solid var(--line); background: var(--card); }
+
+    /* Syllabus Context Styles */
+    .lesson-section { margin-bottom: 20px; }
+    .lesson-section h4 { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .lesson-section p { font-size: 13.5px; line-height: 1.6; color: #334155; margin-bottom: 10px; }
+    
+    .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; }
+    .type-chip { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+    .type-chip code { font-family: var(--mono); font-weight: 700; color: var(--indigo); font-size: 13px; }
+    .type-chip p { font-size: 11.5px; color: var(--ink-soft); margin: 4px 0 0; line-height: 1.4; }
+
+    code.inline { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: var(--mono); font-size: 12.5px; color: var(--red); }
+    pre.code-block { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 10px; font-family: var(--mono); font-size: 13px; line-height: 1.5; overflow-x: auto; margin: 12px 0; }
+    pre.code-block .kw { color: #f43f5e; font-weight: 600; }
+    pre.code-block .fn { color: #38bdf8; }
+    pre.code-block .st { color: #34d399; }
+    pre.code-block .cm { color: #64748b; font-style: italic; }
+
+    .warn-box { background: var(--amber-light); border-left: 4px solid var(--amber); border-radius: 6px; padding: 12px 16px; color: #78350f; font-size: 13px; line-height: 1.5; margin: 12px 0; }
+    
+    .persist-checkpoint-container { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px dashed var(--line); margin-top: 16px; }
+    .checkbox-trigger-label { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .checkbox-trigger-label input { width: 18px; height: 18px; accent-color: var(--indigo); cursor: pointer; }
+
+    /* ============ EMULATED PLAYGROUND ============ */
+    .snippet-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .playground-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: 500px; }
+    .pane-editor-context { background: #1e293b; border-radius: var(--radius); border: 1px solid #334155; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow); }
+    .pane-header { background: #0f172a; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; color: #94a3b8; font-size: 12.5px; font-weight: 600; }
+    
+    .editor-wrapper { display: flex; flex: 1; position: relative; }
+    .line-numbers { padding: 18px 8px 18px 12px; background: #0f172a; color: #475569; font-family: var(--mono); font-size: 13px; text-align: right; user-select: none; border-right: 1px solid #334155; line-height: 1.6; }
+    .playground-textarea { flex: 1; background: #1e293b; color: #f8fafc; border: none; resize: none; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; padding: 18px; outline: none; }
+    
+    .pane-terminal-context { background: #ffffff; border-radius: var(--radius); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .terminal-output-container { flex: 1; background: #090d16; color: #e2e8f0; padding: 18px; font-family: var(--mono); font-size: 13px; line-height: 1.6; overflow-y: auto; white-space: pre-wrap; }
+    
+    .term-line.err { color: #f87171; }
+    .term-line.ok { color: #4ade80; }
+    .action-btn { background: var(--indigo); color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .action-btn:hover { background: var(--indigo-dark); }
+    .action-btn.clear-btn { background: #334155; color: #cbd5e1; }
+    .action-btn.clear-btn:hover { background: #475569; }
+
+    /* ============ SKILL TEST HUB ============ */
+    .hub-shell { background: #090d16; border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid #1e293b; font-family: var(--mono); min-height: 540px; color: #cbd5e1; display: flex; flex-direction: column; }
+    .hub-titlebar { background: #0f172a; padding: 14px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1e293b; }
+    .hub-indicator-dot { width: 12px; height: 12px; border-radius: 50%; background: #ef4444; }
+    .hub-titlebar span { font-size: 12px; color: #64748b; font-weight: 700; margin-left: 4px; }
+    .hub-container { padding: 32px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    
+    .hub-panel { display: none; }
+    .hub-panel.active { display: block; }
+    
+    .center-panel-wrapper { text-align: center; max-width: 460px; margin: 0 auto; }
+    .glyph-display { font-size: 48px; margin-bottom: 16px; }
+    .hub-panel h2 { color: #fff; font-size: 20px; margin-bottom: 8px; font-family: -apple-system, sans-serif; letter-spacing: -0.01em; }
+    .hub-panel p { font-size: 13.5px; color: #94a3b8; line-height: 1.6; margin-bottom: 24px; font-family: -apple-system, sans-serif; }
+    
+    .hud-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .hud-stat-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 8px 16px; text-align: center; min-width: 100px; }
+    .hud-stat-box .lbl { font-size: 10px; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .hud-stat-box .val { font-size: 18px; font-weight: 700; color: #fff; }
+    .hud-stat-box.timer-box .val { color: #22c55e; }
+    .hud-stat-box.timer-box.warning .val { color: #f59e0b; }
+    .hud-stat-box.timer-box.alert .val { color: #ef4444; }
+
+    .hub-progress-line { height: 4px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
+    .hub-progress-fill-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--indigo), #818cf8); transition: width 0.3s ease; }
+
+    .question-prompt { font-size: 15px; color: #fff; line-height: 1.5; margin-bottom: 20px; font-family: -apple-system, sans-serif; }
+    .options-vertical-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .option-button-node { text-align: left; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 12px 16px; color: #cbd5e1; font-family: var(--mono); font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
+    .option-button-node:hover:not([disabled]) { border-color: var(--indigo); background: #131c35; }
+    .option-button-node.correct { background: #052e16; border-color: #22c55e; color: #4ade80; }
+    .option-button-node.incorrect { background: #451a03; border-color: #ef4444; color: #f87171; }
+    
+    .hub-rationale { background: #0f172a; border-left: 4px solid var(--indigo); border-radius: 6px; padding: 14px 16px; font-size: 12.5px; line-height: 1.5; color: #94a3b8; font-family: -apple-system, sans-serif; margin-bottom: 20px; display: none; }
+    .hub-rationale.show { display: block; }
+    
+    .leaderboard-wrapper { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); margin-top: 28px; }
+    .leaderboard-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .leaderboard-header h3 { font-size: 16px; font-weight: 700; }
+    
+    .table-leaderboard { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    .table-leaderboard th { padding: 10px 12px; color: var(--ink-soft); font-weight: 600; border-bottom: 2px solid var(--line); }
+    .table-leaderboard td { padding: 12px; border-bottom: 1px solid var(--line); }
+    .table-leaderboard tr.me { background: var(--indigo-light); font-weight: 600; }
+
+    /* ============ CONSOLE SYSTEM AUDIT ============ */
+    .console-logger-container { background: #0f172a; border-radius: 12px; border: 1px solid #1e293b; height: 400px; display: flex; flex-direction: column; overflow: hidden; }
+    .console-log-scroll-area { flex: 1; padding: 16px; overflow-y: auto; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: #cbd5e1; }
+    .log-row-node { margin-bottom: 4px; border-bottom: 1px solid #1e293b; padding-bottom: 4px; display: flex; gap: 12px; }
+    .log-row-node .time-stamp { color: #64748b; flex-shrink: 0; }
+    .log-row-node .event-tag { color: #38bdf8; font-weight: bold; flex-shrink: 0; }
+    .log-row-node .msg-payload { color: #e2e8f0; }
+
+    /* ============ RESPONSIVE BREAKPOINTS ============ */
+    @media (max-width: 900px) {
+      .sidebar { width: 76px; padding: 24px 8px; align-items: center; }
+      .brand-text, .sidebar-footer, .nav-item span { display: none; }
+      .nav-item { justify-content: center; padding: 12px; }
+      .top-bar { padding: 0 16px; }
+    }
+    @media (max-width: 768px) {
+      .playground-grid { grid-template-columns: 1fr; height: auto; }
+      .pane-editor-context, .pane-terminal-context { height: 320px; }
+      .content-frame { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Full-Screen Interactive Authentication Layer -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">🦅</div>
+        <h1>EAMB Python Portal</h1>
+        <p>Computer Science • Grade 10</p>
+      </div>
+
+      <!-- Sign In View -->
+      <div class="auth-view active" id="authView-login">
+        <form id="formLogin">
+          <div class="form-group">
+            <label> Email Address</label>
+            <input type="email" class="form-input" id="loginEmail" required placeholder="student@ekataschool.edu.np">
+          </div>
+          <div class="form-group">
+            <label>Security Password</label>
+            <input type="password" class="form-input" id="loginPassword" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="auth-btn">Sign In to Dashboard</button>
+        </form>
+        <div class="auth-switch">
+          New programmer? <button type="button" onclick="toggleAuthView('register')">Create Account</button><br>
+          <button type="button" style="margin-top:8px; font-size:12px; opacity:0.8;" onclick="toggleAuthView('forgot')">Forgot Password?</button>
+        </div>
+
+        <!-- Admin & Sandbox Quick Access Guide -->
+        <div style="margin-top: 20px; padding: 14px; border-radius: 12px; background: var(--bg-soft); border: 1px dashed var(--line); font-size: 13px; text-align: left;">
+          <div style="font-weight: 700; color: var(--indigo-dark); display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <span>🛡️ Quick Pass & Sandbox</span>
+            <span id="badgeCurrentMode" class="mini-tag" style="font-size: 10px; background: var(--indigo-light); color: var(--indigo); font-family: var(--mono); padding: 1px 6px; border-radius: 4px;">Detecting...</span>
+          </div>
+          <p style="color: var(--ink-soft); font-size: 12px; line-height: 1.4; margin-bottom: 8px;">
+            For immediate testing without setting up real Firebase Console configuration, switch to Sandbox Mode or use the pre-seeded credentials below.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+            <button type="button" id="btnQuickAdminFill" style="background: var(--indigo); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.15s ease;">
+              ⚡ Quick Admin Auto-Fill
+            </button>
+            <button type="button" id="btnToggleSandboxMode" style="background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.15s ease;">
+              🔌 Force Local Sandbox
+            </button>
+          </div>
+          <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-soft); background: var(--card); padding: 8px; border-radius: 6px; border: 1px solid var(--line);">
+            <div>• Admin Email: <strong style="color: var(--ink);">admin@ekataschool.edu.np</strong></div>
+            <div>• Admin Password: <strong style="color: var(--ink);">admin123</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration View with Custom Avatar Selection -->
+      <div class="auth-view" id="authView-register">
+        <form id="formRegister">
+          <div class="form-group">
+            <label>Full Callsign / Nickname</label>
+            <input type="text" class="form-input" id="regName" required placeholder="e.g., Nirajan_Python" maxlength="20">
+          </div>
+          <div class="form-group">
+            <label> Email Address</label>
+            <input type="email" class="form-input" id="regEmail" required placeholder="student@ekataschool.edu.np">
+          </div>
+          <div class="form-group">
+            <label>Security Password (6+ characters)</label>
+            <input type="password" class="form-input" id="regPassword" required minlength="6" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label>Choose Avatar Representation</label>
+            <div class="avatar-picker" id="avatarPicker">
+              <div class="avatar-opt selected" data-avatar="🎓">🎓</div>
+              <div class="avatar-opt" data-avatar="🚀">🚀</div>
+              <div class="avatar-opt" data-avatar="💻">💻</div>
+              <div class="avatar-opt" data-avatar="👾">👾</div>
+              <div class="avatar-opt" data-avatar="🛡️">🛡️</div>
+            </div>
+          </div>
+          <button type="submit" class="auth-btn">Register Student Profile</button>
+        </form>
+        <div class="auth-switch">
+          Already registered? <button type="button" onclick="toggleAuthView('login')">Sign In</button>
+        </div>
+      </div>
+
+      <!-- Forgot Password View -->
+      <div class="auth-view" id="authView-forgot">
+        <form id="formForgot">
+          <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; text-align: center;">Enter your registration email address. A recovery reset link will be sent to your inbox.</p>
+          <div class="form-group">
+            <label>Account Email</label>
+            <input type="email" class="form-input" id="forgotEmail" required placeholder="student@ekataschool.edu.np">
+          </div>
+          <button type="submit" class="auth-btn">Fire Recovery Email</button>
+        </form>
+        <div class="auth-switch">
+          Remembered account? <button type="button" onclick="toggleAuthView('login')">Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Application Shell -->
+  <div class="app-shell" id="appShell">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">E</div>
+        <div class="brand-text">
+          <h2>EAMB</h2>
+          <p>Grade 10 Lab </p>
+        </div>
+      </div>
+
+      <nav style="display:flex; flex-direction:column; gap:4px;">
+        <button class="nav-item active" data-target="dashboard">
+          <span class="nav-icon">📊</span><span>Analytics Control</span>
+        </button>
+        <button class="nav-item" data-target="learning-path">
+          <span class="nav-icon">📘</span><span>Curriculum Track</span>
+        </button>
+        <button class="nav-item" data-target="playground">
+          <span class="nav-icon">💻</span><span>Python Playground</span>
+        </button>
+        <button class="nav-item" data-target="skill-hub">
+          <span class="nav-icon">🛰️</span><span>Skill Test Hub</span>
+        </button>
+        <button class="nav-item" id="navAdminBtn" onclick="window.location.href='admin.html'" style="display: none;">
+          <span class="nav-icon">🛡️</span><span>Admin Controls</span>
+        </button>
+        <button class="nav-item" data-target="teacher-panel">
+          <span class="nav-icon">📊</span><span>System Audit Log</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebarSystemModeBadge" style="padding: 6px 12px; font-size: 11.5px; font-family: var(--mono); color: var(--ink-soft); border-top: 1px solid var(--line); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+          <span id="indicatorDot" style="display:inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green);"></span>
+          <span id="txtSystemModeLabel">System: Live Firebase</span>
+        </div>
+        <button class="nav-item" id="btnLogOut" style="color: var(--red); padding:8px 12px;">
+          <span class="nav-icon">🚪</span><span>Exit Session</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport Container -->
+    <div class="main-viewport">
+      
+      <!-- Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="user-greeting">
+          <h3 id="txtTimeAwareGreeting">Welcome back, future programmer 👋</h3>
+          <p>Ekata Awasiya Madhyamik Bidhyalaya Python Portal</p>
+        </div>
+
+        <div class="metrics-cluster">
+          <div class="progress-tracker-pill">
+            <svg width="40" height="40" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="4.5"/>
+              <circle cx="20" cy="20" r="16" fill="none" stroke="var(--indigo)" stroke-width="4.5"
+                      stroke-dasharray="100.5" stroke-dashoffset="100.5" id="headerProgressCircle"
+                      transform="rotate(-90 20 20)" stroke-linecap="round" style="transition: stroke-dashoffset 0.3s ease;"/>
+            </svg>
+            <div style="font-size:12px; line-height:1.2;">
+              <strong id="headerProgressPctText">0%</strong>
+              <span style="display:block; font-size:10px; color:var(--ink-soft);">Syllabus Done</span>
+            </div>
+          </div>
+
+          <div class="profile-badge">
+            <span id="userAvatarSlot">🎓</span>
+            <span id="userNicknameSlot">Student</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-frame">
+
+        <!-- DASHBOARD VIEW -->
+        <div class="view-view active" id="view-dashboard">
+          <div class="hero-banner">
+            <h1 id="lblDashboardWelcomeHeader">Greetings, Programmer!</h1>
+            <p>Your workspace is structural, integrated, and actively synced. Study the core curriculum, compile python commands, and test your skills in the test hub.</p>
+          </div>
+
+          <div class="grid-dashboard">
+            <div class="metric-card">
+              <p class="metric-title">Syllabus Progress</p>
+              <p class="metric-value" id="dashReadCount">0 / 5</p>
+            </div>
+            <div class="metric-card">
+              <p class="metric-title">Quiz High Score</p>
+              <p class="metric-value" id="dashAssessmentHighScore">0 Credits</p>
+            </div>
+            <div class="metric-card">
+              <p class="metric-title">System Health</p>
+              <p class="metric-value" style="color:var(--green);">Nominal</p>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom:16px; font-size:16px; font-weight:700;">Fast Action Launch Matrix</h3>
+          <div class="launch-matrix">
+            <div class="launch-card" onclick="triggerShellNavigation('learning-path')">
+              <span>📘</span>
+              <h4>Syllabus Track</h4>
+              <p>Explore Grade 10 programming logic chapters and inline codeboxes.</p>
+            </div>
+            <div class="launch-card" onclick="triggerShellNavigation('playground')">
+              <span>💻</span>
+              <h4>Python Compiler Sandbox</h4>
+              <p>Write, compile, and execute scripts with quick boilerplate templates.</p>
+            </div>
+            <div class="launch-card" onclick="triggerShellNavigation('skill-hub')">
+              <span>🛰️</span>
+              <h4>SKILL_TEST_HUB.exe</h4>
+              <p>Launch the 15-stage progressive multiple choice quiz evaluation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEARNING PATH VIEW -->
+        <div class="view-view" id="view-learning-path">
+          <div style="margin-bottom:20px;">
+            <h2 style="font-size:20px; font-weight:800; letter-spacing:-0.01em;">Grade 10 Computer Science Core Curriculum</h2>
+            <p style="font-size:13px; color:var(--ink-soft);">Expand chapters, review syntax blueprints, and tick complete to update global portal statistics.</p>
+          </div>
+
+          <div class="accordion-stack" id="curriculumAccordionContainer">
+            <!-- Populated via Javascript -->
+          </div>
+        </div>
+
+        <!-- PYTHON PLAYGROUND VIEW -->
+        <div class="view-view" id="view-playground">
+          <div class="snippet-row">
+            <span style="font-size:13px; font-weight:700; align-self:center; color:var(--ink-soft); margin-right:4px;">Inject Snippets:</span>
+            <button class="ghost-btn" style="padding:6px 12px; font-size:12px; border-radius:20px; border:1px solid var(--line); background:#fff; cursor:pointer;" onclick="injectBoilerplateSnippet('print')">print()</button>
+            <button class="ghost-btn" style="padding:6px 12px; font-size:12px; border-radius:20px; border:1px solid var(--line); background:#fff; cursor:pointer;" onclick="injectBoilerplateSnippet('ifelse')">if-else branch</button>
+            <button class="ghost-btn" style="padding:6px 12px; font-size:12px; border-radius:20px; border:1px solid var(--line); background:#fff; cursor:pointer;" onclick="injectBoilerplateSnippet('forloop')">for loop</button>
+            <button class="ghost-btn" style="padding:6px 12px; font-size:12px; border-radius:20px; border:1px solid var(--line); background:#fff; cursor:pointer;" onclick="injectBoilerplateSnippet('udf')">def function()</button>
+          </div>
+
+          <div class="playground-grid">
+            <div class="pane-editor-context">
+              <div class="pane-header">
+                <span>PROJECT_WORKSPACE // main.py</span>
+                <button class="action-btn" onclick="executePythonCodeSandbox()">▶ Compile and Run</button>
+              </div>
+              <div class="editor-wrapper">
+                <div class="line-numbers" id="editorLineNumbers">1<br>2<br>3<br>4<br>5</div>
+                <textarea class="playground-textarea" id="codeInput" autocomplete="off" autofocus spellcheck="false" oninput="updateLineNumbersDisplay()"># Write Grade 10 python scripts here
+print("Greetings from Ekata School Lab Room!")
+for x in range(1, 6):
+    print("Loop iteration count:", x)
+</textarea>
+              </div>
+            </div>
+
+            <div class="pane-terminal-context">
+              <div class="pane-header">
+                <span>SYSTEM_CONSOLE_STREAM_OUTPUT</span>
+                <button class="action-btn clear-btn" onclick="clearTerminalStreamConsole()">Clear Output</button>
+              </div>
+              <div class="terminal-output-container" id="terminalOutput"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SKILL TEST HUB VIEW -->
+        <div class="view-view" id="view-skill-hub">
+          <div class="hub-shell">
+            <div class="hub-titlebar">
+              <div class="hub-indicator-dot"></div>
+              <span>SKILL_TEST_HUB.exe — Grade 10 Performance Diagnostic Engine</span>
+            </div>
+            <div class="hub-container">
+              
+              <!-- Intro View -->
+              <div class="hub-panel active" id="hubPanel-intro">
+                <div class="center-panel-wrapper">
+                  <div class="glyph-display">🛰️</div>
+                  <h2>Initialize Performance Evaluation</h2>
+                  <p>Solve 15 progressive multiple choice questions covering the syllabus. You have a rigid 60-second processing window per question. Fast correct answers award additional speed bonuses.</p>
+                  <button class="auth-btn" style="margin-top:0;" onclick="bootSkillTestEngineInstance()">Initialize Evaluation Engine</button>
+                </div>
+              </div>
+
+              <!-- Active Quiz View -->
+              <div class="hub-panel" id="hubPanel-activeQuiz">
+                <div class="hud-header">
+                  <div class="hud-stat-box">
+                    <div class="lbl">Stage</div>
+                    <div class="val" id="txtQuizHUDProgress">1 / 15</div>
+                  </div>
+                  <div class="hud-stat-box timer-box" id="hudTimerNode">
+                    <div class="lbl">Countdown</div>
+                    <div class="val" id="txtQuizHUDTimer">60s</div>
+                  </div>
+                  <div class="hud-stat-box">
+                    <div class="lbl">Total Score</div>
+                    <div class="val" id="txtQuizHUDScore">0000</div>
+                  </div>
+                </div>
+
+                <div class="hub-progress-line">
+                  <div class="hub-progress-fill-bar" id="elQuizProgressBarFill"></div>
+                </div>
+
+                <div class="question-prompt" id="lblQuizQuestionText">Loading diagnostic prompt...</div>
+                
+                <div class="options-vertical-stack" id="boxQuizOptionsContainer">
+                  <!-- Dynamic render -->
+                </div>
+
+                <div class="hub-rationale" id="elQuizRationaleBox">
+                  <strong>DIAGNOSTIC EXPLANATION:</strong> <span id="lblQuizRationaleText">Rational analysis strings.</span>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end;">
+                  <button class="action-btn" id="btnQuizNextAction" disabled onclick="advanceQuizToNextTargetStage()" style="padding:10px 20px;">Next Question</button>
+                </div>
+              </div>
+
+              <!-- Results View -->
+              <div class="hub-panel" id="hubPanel-results">
+                <div class="center-panel-wrapper">
+                  <div class="glyph-display">🏆</div>
+                  <h2>Evaluation Cycle Complete</h2>
+                  <p>Your results are committed securely to the leaderboard. Compare your performance statistics against other students below.</p>
+                  <div style="background:#1e293b; padding:16px; border-radius:10px; margin-bottom:20px;">
+                    <span style="font-size:12px; color:#64748b; display:block; text-transform:uppercase;">Final Score</span>
+                    <strong style="font-size:32px; color:#fff;" id="lblFinalScoreValue">0 Credits</strong>
+                  </div>
+                  <button class="action-btn" style="margin:0 auto;" onclick="resetQuizHubToDefaultState()">Restart Assessment</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Scoreboard Component -->
+          <div class="leaderboard-wrapper">
+            <div class="leaderboard-header">
+              <h3>Live Structural Leaderboard (Top Profiles)</h3>
+              <button class="action-btn clear-btn" id="hubExportBtn" onclick="triggerCSVDataExportPayload()">📥 Export Raw Ledger (.CSV)</button>
+            </div>
+            <table class="table-leaderboard">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Student callsig / Username</th>
+                  <th>Aggregated Credits</th>
+                  <th>Committed Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardTableRowsContainer">
+                <tr><td colspan="4" style="text-align:center; color:var(--ink-soft);">Awaiting sync listener authorizations...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TEACHER PANEL / SYSTEM AUDIT VIEW -->
+        <div class="view-view" id="view-teacher-panel">
+          <div style="margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h2 style="font-size:20px; font-weight:800; letter-spacing:-0.01em;">Background Event Log &amp; Automated Testing</h2>
+              <p style="font-size:13px; color:var(--ink-soft);">Captures system exceptions, connection tokens, and host unit assertions in real-time.</p>
+            </div>
+            <button class="action-btn" onclick="runAutomatedDiagnostics()">🧪 Run Automated Diagnostics</button>
+          </div>
+
+          <div class="console-logger-container">
+            <div class="pane-header">
+              <span>SYSTEM TRACE LOG MONITOR</span>
+              <button class="action-btn clear-btn" onclick="document.getElementById('adminConsoleLogScroll').innerHTML=''">Flush Trace Monitor</button>
+            </div>
+            <div class="console-log-scroll-area" id="adminConsoleLogScroll">
+              <!-- Logs output here -->
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /* ============ SECTION 1: DATABASE PERSISTENCE LAYER & CONFIG ============ */
+    const firebaseConfig = {
+      apiKey: "AIzaSyC952bjFcfM_ha5dkucKmqYoV81H9Eh8h0",
+      authDomain: "gen-lang-client-0426473369.firebaseapp.com",
+      projectId: "gen-lang-client-0426473369",
+      storageBucket: "gen-lang-client-0426473369.firebasestorage.app",
+      messagingSenderId: "607415367873",
+      appId: "1:607415367873:web:480d392c5bf6f1cec17c40"
+    };
+
+    let firebaseApp, auth, db;
+    let isMockMode = (localStorage.getItem("force_mock_mode") === "true");
+
+    // Direct Firestore initialization with safe fallback mechanism
+    if (isMockMode) {
+      appendSystemTraceLog("SANDBOX", "Forced Offline Sandbox Mode initialized via user request.");
+      setupMockFirebaseEngine();
+    } else {
+      try {
+        firebaseApp = firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebaseApp.firestore("ai-studio-ekatapythonlabpo-8f5aa0b6-6ed5-4f63-8f5b-14efc3a8c828");
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        appendSystemTraceLog("FIREBASE", "Connected securely to Firestore and Auth service.");
+      } catch (err) {
+        isMockMode = true;
+        appendSystemTraceLog("FALLBACK", "Firebase initiation failed. Switching back to Sandbox Mode.");
+        setupMockFirebaseEngine();
+      }
+    }
+
+    // Capture logs internally
+    function appendSystemTraceLog(subsystem, textPayload) {
+      const timestamp = new Date().toLocaleTimeString();
+      const consoleLogWrap = document.getElementById("adminConsoleLogScroll");
+      if (consoleLogWrap) {
+        const row = document.createElement("div");
+        row.className = "log-row-node";
+        row.innerHTML = `
+          <span class="time-stamp">[${timestamp}]</span>
+          <span class="event-tag">${subsystem}</span>
+          <span class="msg-payload">${escapeHTMLDataInputStrings(textPayload)}</span>
+        `;
+        consoleLogWrap.appendChild(row);
+        consoleLogWrap.scrollTop = consoleLogWrap.scrollHeight;
+      }
+    }
+
+    function createToastNotification(messageText) {
+      const container = document.getElementById("toastContainer");
+      const node = document.createElement("div");
+      node.className = "toast";
+      node.textContent = messageText;
+      container.appendChild(node);
+      setTimeout(() => { node.remove(); }, 4000);
+    }
+
+    // HTML Input Sanitizer Check
+    function escapeHTMLDataInputStrings(inputSourceStr) {
+      if (!inputSourceStr) return "";
+      const elementWrapperDiv = document.createElement("div");
+      elementWrapperDiv.textContent = inputSourceStr;
+      return elementWrapperDiv.innerHTML;
+    }
+
+    /* ============ SECTION 2: ROBUST MOCK & LOCALSTORAGE ENGINE ============ */
+    function setupMockFirebaseEngine() {
+      appendSystemTraceLog("MOCK_DB", "Firebase credential offline. Initializing high-fidelity LocalStorage adapter.");
+      
+      const getLocalStore = (key, fallback) => {
+        const d = localStorage.getItem(key);
+        return d ? JSON.parse(d) : fallback;
+      };
+      const setLocalStore = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+      // Seeds initial scoreboard data if empty
+      if (!localStorage.getItem("mock_leaderboard")) {
+        setLocalStore("mock_leaderboard", [
+          { name: "Samyak_Code", uid: "uid1", score: 1450, date: new Date().toLocaleDateString() },
+          { name: "Pranisha_Py", uid: "uid2", score: 1200, date: new Date().toLocaleDateString() },
+          { name: "Rohan_Dev", uid: "uid3", score: 950, date: new Date().toLocaleDateString() }
+        ]);
+      }
+
+      // Seeds initial users accounts and admin profile if empty
+      const registeredUsers = getLocalStore("mock_users_accounts", {});
+      if (!registeredUsers["admin@ekataschool.edu.np"]) {
+        registeredUsers["admin@ekataschool.edu.np"] = {
+          uid: "mock_admin",
+          email: "admin@ekataschool.edu.np",
+          password: "admin123",
+          nickname: "Admin"
+        };
+        setLocalStore("mock_users_accounts", registeredUsers);
+      }
+
+      const usersProfiles = getLocalStore("mock_users_profile_data", {});
+      if (!usersProfiles["mock_admin"]) {
+        usersProfiles["mock_admin"] = {
+          nickname: "Admin Manager",
+          avatar: "🛡️",
+          highScore: 9999,
+          admin: true,
+          registrationTimestamp: new Date().toISOString()
+        };
+        setLocalStore("mock_users_profile_data", usersProfiles);
+      }
+
+      auth = {
+        currentUser: null,
+        onAuthStateChanged: (cb) => {
+          setTimeout(() => {
+            const user = getLocalStore("mock_current_user", null);
+            auth.currentUser = user;
+            cb(user);
+          }, 150);
+        },
+        signInWithEmailAndPassword: (email, password) => {
+          return new Promise((resolve, reject) => {
+            const registeredUsers = getLocalStore("mock_users_accounts", {});
+            const foundUser = registeredUsers[email];
+            if (foundUser && foundUser.password === password) {
+              const userProfile = { uid: foundUser.uid, email: email, displayName: foundUser.nickname };
+              auth.currentUser = userProfile;
+              setLocalStore("mock_current_user", userProfile);
+              resolve({ user: userProfile });
+            } else {
+              reject(new Error("Invalid login credentials mismatch."));
+            }
+          });
+        },
+        createUserWithEmailAndPassword: (email, password) => {
+          return new Promise((resolve, reject) => {
+            const registeredUsers = getLocalStore("mock_users_accounts", {});
+            if (registeredUsers[email]) {
+              reject(new Error("Student account email already registered."));
+              return;
+            }
+            const uid = "mock_" + Math.random().toString(36).substring(2, 9);
+            registeredUsers[email] = { uid, email, password, nickname: email.split("@")[0] };
+            setLocalStore("mock_users_accounts", registeredUsers);
+            
+            const userProfile = { uid, email, displayName: email.split("@")[0] };
+            auth.currentUser = userProfile;
+            setLocalStore("mock_current_user", userProfile);
+            resolve({ user: userProfile });
+          });
+        },
+        signOut: () => {
+          return new Promise((resolve) => {
+            auth.currentUser = null;
+            localStorage.removeItem("mock_current_user");
+            resolve();
+          });
+        },
+        sendPasswordResetEmail: (email) => {
+          return Promise.resolve();
+        }
+      };
+
+      db = {
+        collection: (collectionName) => {
+          return {
+            doc: (docId) => ({
+              set: (dataObj, options) => {
+                if (collectionName === "users") {
+                  const usersDb = getLocalStore("mock_users_profile_data", {});
+                  usersDb[docId] = Object.assign({}, usersDb[docId], dataObj);
+                  setLocalStore("mock_users_profile_data", usersDb);
+                } else if (collectionName === "modules") {
+                  const modulesDb = getLocalStore("mock_modules_progress", {});
+                  modulesDb[docId] = Object.assign({}, modulesDb[docId], dataObj);
+                  setLocalStore("mock_modules_progress", modulesDb);
+                  synchronizeInterfaceSyllabusMetricsUI();
+                } else if (collectionName === "chapters") {
+                  const chapters = getLocalStore("mock_syllabus_chapters", []);
+                  const existingIdx = chapters.findIndex(ch => ch.id === docId);
+                  if (existingIdx > -1) {
+                    chapters[existingIdx] = Object.assign({}, chapters[existingIdx], dataObj);
+                  } else {
+                    chapters.push(Object.assign({ id: docId }, dataObj));
+                  }
+                  setLocalStore("mock_syllabus_chapters", chapters);
+                }
+                return Promise.resolve();
+              },
+              delete: () => {
+                if (collectionName === "chapters") {
+                  let chapters = getLocalStore("mock_syllabus_chapters", []);
+                  chapters = chapters.filter(ch => ch.id !== docId);
+                  setLocalStore("mock_syllabus_chapters", chapters);
+                } else if (collectionName === "leaderboard") {
+                  let leaderboard = getLocalStore("mock_leaderboard", []);
+                  leaderboard = leaderboard.filter(item => item.id !== docId && item.uid !== docId);
+                  setLocalStore("mock_leaderboard", leaderboard);
+                }
+                return Promise.resolve();
+              },
+              get: () => {
+                if (collectionName === "users") {
+                  const usersDb = getLocalStore("mock_users_profile_data", {});
+                  const data = usersDb[docId] || null;
+                  return Promise.resolve({ exists: !!data, data: () => data });
+                } else if (collectionName === "modules") {
+                  const modulesDb = getLocalStore("mock_modules_progress", {});
+                  const data = modulesDb[docId] || null;
+                  return Promise.resolve({ exists: !!data, data: () => data });
+                } else if (collectionName === "chapters") {
+                  const chapters = getLocalStore("mock_syllabus_chapters", []);
+                  const data = chapters.find(ch => ch.id === docId) || null;
+                  return Promise.resolve({ exists: !!data, data: () => data });
+                }
+                return Promise.resolve({ exists: false, data: () => null });
+              }
+            }),
+            add: (dataObj) => {
+              if (collectionName === "leaderboard") {
+                const leaderboard = getLocalStore("mock_leaderboard", []);
+                const newDoc = Object.assign({ id: "lead_" + Math.random().toString(36).substring(2, 9) }, dataObj);
+                leaderboard.push(newDoc);
+                setLocalStore("mock_leaderboard", leaderboard);
+                triggerScoreboardUIRebuildRender(leaderboard);
+              }
+              return Promise.resolve();
+            },
+            get: () => {
+              if (collectionName === "chapters") {
+                const chapters = getLocalStore("mock_syllabus_chapters", []);
+                return Promise.resolve({
+                  forEach: (cb) => {
+                    chapters.forEach(ch => cb({ id: ch.id, data: () => ch }));
+                  }
+                });
+              } else if (collectionName === "leaderboard") {
+                const leaderboard = getLocalStore("mock_leaderboard", []);
+                return Promise.resolve({
+                  forEach: (cb) => {
+                    leaderboard.forEach(item => cb({ id: item.id || item.uid, data: () => item }));
+                  }
+                });
+              }
+              return Promise.resolve({ forEach: () => {} });
+            },
+            onSnapshot: (successCallback) => {
+              // Real-time listener interval simulation
+              const interval = setInterval(() => {
+                if (collectionName === "leaderboard") {
+                  const leaderboard = getLocalStore("mock_leaderboard", []);
+                  successCallback(leaderboard.map(item => ({ id: item.id || item.uid, data: () => item })));
+                }
+              }, 1000);
+              return () => clearInterval(interval);
+            }
+          };
+        }
+      };
+    }
+
+    /* ============ SECTION 3: CORE CURRICULUM BLUEPRINTS ============ */
+    const DEFAULT_SYLLABUS_MODULES = [
+      {
+        id: "unit1_networking",
+        title: "Unit 1 — Computer Network and Communication",
+        short: "Network topologies (Bus, Star, Ring, Hybrid), physical/wireless media, RJ-45, IP Addressing (IPv4/IPv6), and protocols.",
+        body: `
+          <div class="lesson-section">
+            <h4>📡 Telecommunication & Network Topologies</h4>
+            <p>A computer network is a system connecting multiple devices to share data and resources efficiently using wired (guided) or wireless (unguided) media.</p>
+            <div class="type-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 15px 0;">
+              <div class="type-chip"><strong>Guided Media:</strong><p>Physical lines like CAT6 (Category 6, supporting up to 10 Gbps) and high-speed Optical Fiber (ST, SC, SMA connectors).</p></div>
+              <div class="type-chip"><strong>Unguided Media:</strong><p>Wireless signals like Wi-Fi (2.4/5 GHz), Bluetooth (FHSS), and satellite relay systems (in use since 1965).</p></div>
+            </div>
+            <div class="warn-box" style="background: rgba(79, 70, 229, 0.08); color: var(--ink); border-left-color: var(--indigo);">
+              📘 <strong>Comparison of IP Addressing Versions:</strong>
+              <ul style="margin-left: 20px; margin-top: 5px; list-style-type: square; font-size: 13px;">
+                <li><strong>IPv4:</strong> 32-bit length, decimal notation (e.g., 192.168.1.1), provides 4.3 billion unique addresses. No native encryption.</li>
+                <li><strong>IPv6:</strong> 128-bit length, hexadecimal notation (e.g., 2001:0db8::), provides 3.4x10^38 addresses. Built-in security and auto-configuration.</li>
+              </ul>
+            </div>
+            <p style="margin-top: 10px;">Primary troubleshooting commands include <code>ping</code>, <code>ipconfig</code>, and <code>tracert</code>. Star topology, connecting nodes to a central switch, remains the most robust, easy-to-troubleshoot network pattern.</p>
+          </div>
+        `
+      },
+      {
+        id: "unit2_dbms",
+        title: "Unit 2 — Database Management System (DBMS)",
+        short: "Tables, fields and rows, relationships (1:1, 1:M, M:M), keys (Primary, Foreign, Composite), SQL constraints, and DDL/DML.",
+        body: `
+          <div class="lesson-section">
+            <h4>🗄️ Relational Model & SQL Statements</h4>
+            <p>Databases arrange raw facts (Data) into structured, meaningful lists (Information) using tables composed of vertical attributes (Fields) and horizontal rows (Records).</p>
+            <div class="type-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 15px 0;">
+              <div class="type-chip"><code>PRIMARY KEY</code><p>Uniquely identifies each record. Cannot be duplicate or NULL.</p></div>
+              <div class="type-chip"><code>FOREIGN KEY</code><p>References the primary key of another table to link records.</p></div>
+              <div class="type-chip"><code>COMPOSITE KEY</code><p>Formed by combining two or more fields to guarantee uniqueness.</p></div>
+            </div>
+            
+            <h4>⚙️ SQL Commands Sub-Languages</h4>
+            <p>SQL commands dictate structural actions (<strong>DDL</strong>: <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>RENAME</code>) and data actions (<strong>DML</strong>: <code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>).</p>
+            <pre class="code-block" style="background:#0f172a; color:#38bdf8; padding:12px; border-radius:6px; font-family:var(--mono); font-size:12.5px; overflow-x:auto;">
+-- Fetch female students scoring above 90 in Computer
+SELECT Name, Computer FROM record 
+WHERE Gender = 'F' AND Computer > 90;</pre>
+          </div>
+        `
+      },
+      {
+        id: "unit3_multimedia",
+        title: "Unit 3 — Interactive Multimedia & Formats",
+        short: "Raster vs Vector graphics, audio waveforms (WAV/MP3/AAC), video resolution guidelines (SD/HD/FHD), and animation layouts.",
+        body: `
+          <div class="lesson-section">
+            <h4>🎨 Raster vs Vector Layouts</h4>
+            <p><strong>Raster (Bitmap) Graphics:</strong> Grid-based pixels (e.g., JPG, transparent PNG, and animated GIF). High detail but degrades on resizing.</p>
+            <p><strong>Vector Graphics:</strong> Mathematical formulas of Bezier curves (e.g., SVG). Scalable infinitely without losing high-contrast clarity.</p>
+            
+            <h4>🔊 Sound Properties & Video Standards</h4>
+            <p>Audio waveforms plot <strong>Amplitude</strong> (volume height) and <strong>Wavelength</strong> (pitch width). Formats include compressed <strong>MP3 / AAC</strong> and lossless <strong>WAV</strong>.</p>
+            <p>Video consists of rapid sequential image frames (measured in FPS). Resolutions include SD (720x480), HD (1280x720), and FHD (1920x1080). Recommended tools in class include <strong>Pixlr X</strong> for graphics, <strong>Audiomass</strong> for sound (press 'R' to record), and <strong>CapCut</strong> for sequential video timeline editing.</p>
+          </div>
+        `
+      },
+      {
+        id: "unit4_python",
+        title: "Unit 4 — Programming in Python & Libraries",
+        short: "Arithmetic and logical operators, branching conditions, loops, modular user-defined functions (UDF), Pandas, and Turtle.",
+        body: `
+          <div class="lesson-section">
+            <h4>🐍 Logical Flow & Modular Programming</h4>
+            <p>Python utilizes clear, indent-strict blocks (misalignments trigger an <code>IndentationError</code>). Develop clean code using user-defined functions with parameters and scopes.</p>
+            <pre class="code-block" style="background:#0f172a; color:#10b981; padding:12px; border-radius:6px; font-family:var(--mono); font-size:12.5px; overflow-x:auto;">
+# Calculate simple interest with default arguments
+def simple_interest(principal, time, rate=10):
+    return (principal * time * rate) / 100
+
+print(simple_interest(5000, 2))</pre>
+            
+            <h4>📊 High-Utility Package Ecosystems</h4>
+            <ul>
+              <li><strong>Pandas:</strong> Structured table management (e.g., loading via <code>pd.read_csv("data.csv")</code> and saving via <code>df.to_csv("out.csv", index=False)</code>).</li>
+              <li><strong>Turtle:</strong> Real-time vector drawing pen cursor (e.g., <code>forward()</code>, <code>penup()</code>, <code>begin_fill()</code>).</li>
+              <li><strong>Matplotlib:</strong> High-performance graph plotting library (e.g., <code>plt.scatter()</code>, <code>plt.bar()</code>, <code>plt.show()</code>).</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: "unit5_aitech",
+        title: "Unit 5 — AI & Contemporary Digital Ecosystems",
+        short: "Supervised vs Unsupervised ML, Generative AI (Gemini, ChatGPT), SaaS/PaaS/IaaS, e-Commerce, e-Governance, and e-Education.",
+        body: `
+          <div class="lesson-section">
+            <h4>🤖 AI & Learning Paradigms</h4>
+            <p>Artificial Intelligence simulates human reasoning, planning, and vision. Machine learning scales this using datasets:</p>
+            <ul>
+              <li><strong>Supervised Learning:</strong> Trained on labeled datasets with correct target outputs mapped (e.g., email spam classifiers).</li>
+              <li><strong>Unsupervised Learning:</strong> Finding patterns or grouping structures from raw, unlabelled data (e.g., shopping pattern clustering).</li>
+            </ul>
+            
+            <h4>☁️ Cloud & Web-Service Integrations</h4>
+            <p>Cloud computing deploys services on-demand over the internet without physical local servers:</p>
+            <div class="type-grid">
+              <div class="type-chip"><strong>SaaS</strong><p>Ready software apps, e.g., Gmail, Google Docs</p></div>
+              <div class="type-chip"><code>PaaS</code><p>App hosting frameworks, e.g., Google App Engine</p></div>
+              <div class="type-chip"><code>IaaS</code><p>Raw virtual machines & storage, e.g., Google Drive</p></div>
+            </div>
+            
+            <p><strong>e-Governance:</strong> Using ICT to deliver transparent public services (e.g., driving license renewals, online passports).</p>
+            <p><strong>e-Education:</strong> Distance teaching models via collaborative classrooms (e.g., Google Classroom, Zoom).</p>
+          </div>
+        `
+      }
+    ];
+
+    let GRADE10_SYLLABUS_MODULES = [...DEFAULT_SYLLABUS_MODULES];
+
+    // Load chapters from store (Firestore or LocalStorage fallback)
+    function loadSyllabusChaptersFromStore() {
+      if (isMockMode) {
+        const localChapters = localStorage.getItem("mock_syllabus_chapters");
+        if (localChapters) {
+          GRADE10_SYLLABUS_MODULES = JSON.parse(localChapters);
+        } else {
+          GRADE10_SYLLABUS_MODULES = [...DEFAULT_SYLLABUS_MODULES];
+          localStorage.setItem("mock_syllabus_chapters", JSON.stringify(GRADE10_SYLLABUS_MODULES));
+        }
+        rebuildSyllabusInterfaceUI();
+        return Promise.resolve();
+      } else {
+        return db.collection("chapters").get().then((snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push(doc.data());
+          });
+          if (list.length > 0) {
+            list.sort((a, b) => (a.order || 0) - (b.order || 0));
+            GRADE10_SYLLABUS_MODULES = list;
+          } else {
+            // Seed default chapters into firestore
+            const promises = DEFAULT_SYLLABUS_MODULES.map((ch, idx) => {
+              const withOrder = Object.assign({ order: idx }, ch);
+              return db.collection("chapters").doc(ch.id).set(withOrder);
+            });
+            return Promise.all(promises).then(() => {
+              GRADE10_SYLLABUS_MODULES = [...DEFAULT_SYLLABUS_MODULES];
+            });
+          }
+        }).then(() => {
+          rebuildSyllabusInterfaceUI();
+        }).catch(err => {
+          appendSystemTraceLog("DATABASE_ERR", "Failed loading chapters: " + err.message);
+          GRADE10_SYLLABUS_MODULES = [...DEFAULT_SYLLABUS_MODULES];
+          rebuildSyllabusInterfaceUI();
+        });
+      }
+    }
+
+    function rebuildSyllabusInterfaceUI() {
+      initialSyllabusAccordionStructureBuild();
+      synchronizeInterfaceSyllabusMetricsUI();
+      populateAdminChapterDropdown();
+    }
+
+    function populateAdminChapterDropdown() {
+      const select = document.getElementById("adminChapterSelect");
+      if (!select) return;
+      if (GRADE10_SYLLABUS_MODULES.length === 0) {
+        select.innerHTML = `<option value="">No chapters registered</option>`;
+        return;
+      }
+      select.innerHTML = GRADE10_SYLLABUS_MODULES.map(ch => {
+        return `<option value="${ch.id}">${escapeHTMLDataInputStrings(ch.title)}</option>`;
+      }).join("");
+    }
+
+    /* ============ SECTION 4: USER INTERACTIVE AUTHENTICATION FLOW ============ */
+    const avatarPickerElements = document.querySelectorAll(".avatar-opt");
+    let activeSelectedAvatarPayload = "🎓";
+
+    avatarPickerElements.forEach(opt => {
+      opt.addEventListener("click", () => {
+        avatarPickerElements.forEach(i => i.classList.remove("selected"));
+        opt.classList.add("selected");
+        activeSelectedAvatarPayload = opt.dataset.avatar;
+        appendSystemTraceLog("UI_AUTH", `Selected avatar mapping token: ${activeSelectedAvatarPayload}`);
+      });
+    });
+
+    function toggleAuthView(targetViewId) {
+      document.querySelectorAll(".auth-view").forEach(v => v.classList.remove('active'));
+      document.getElementById(`authView-${targetViewId}`).classList.add('active');
+    }
+
+    // Register account
+    document.getElementById("formRegister").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nickname = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      appendSystemTraceLog("AUTH_REQ", `Dispatching registration payload for email: ${email}`);
+      auth.createUserWithEmailAndPassword(email, password)
+        .then((cred) => {
+          const isAdmin = email.toLowerCase().startsWith("admin@") || email.toLowerCase() === "admin@ekataschool.edu.np";
+          return db.collection("users").doc(cred.user.uid).set({
+            nickname: nickname,
+            avatar: activeSelectedAvatarPayload,
+            highScore: 0,
+            admin: isAdmin,
+            registrationTimestamp: new Date().toISOString()
+          });
+        })
+        .then(() => {
+          createToastNotification("Student profile registered successfully!");
+        })
+        .catch(err => {
+          appendSystemTraceLog("AUTH_ERR", err.message);
+          createToastNotification("❌ Registration Failed: " + err.message);
+        });
+    });
+
+    // Login account
+    document.getElementById("formLogin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      appendSystemTraceLog("AUTH_REQ", `Verifying student credentials for: ${email}`);
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          createToastNotification("Access verification accepted. Welcome back.");
+        })
+        .catch(err => {
+          appendSystemTraceLog("AUTH_ERR", err.message);
+          createToastNotification("❌ Sign In Failed: " + err.message);
+        });
+    });
+
+    // Forgot password
+    document.getElementById("formForgot").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("forgotEmail").value.trim();
+      auth.sendPasswordResetEmail(email)
+        .then(() => {
+          createToastNotification("🔒 Reset link dispatched. Verify your inbox.");
+          toggleAuthView('login');
+        })
+        .catch(err => {
+          createToastNotification("❌ Recovery Trigger Failed: " + err.message);
+        });
+    });
+
+    // Sign out
+    document.getElementById("btnLogOut").addEventListener("click", () => {
+      appendSystemTraceLog("AUTH_STATE", "Explicit session sign-out request processing.");
+      auth.signOut().then(() => {
+        window.location.reload();
+      });
+    });
+
+    /* ============ SECTION 5: SHELL ROUTING & TIME-AWARE GREETING ============ */
+    const navItemsList = document.querySelectorAll(".nav-item[data-target]");
+    navItemsList.forEach(btn => {
+      btn.addEventListener("click", () => {
+        triggerShellNavigation(btn.dataset.target);
+      });
+    });
+
+    function triggerShellNavigation(targetPaneId) {
+      navItemsList.forEach(i => {
+        if(i.dataset.target === targetPaneId) i.classList.add("active");
+        else i.classList.remove("active");
+      });
+
+      document.querySelectorAll(".view-view").forEach(v => v.classList.remove("active"));
+      const targetView = document.getElementById(`view-${targetPaneId}`);
+      if (targetView) targetView.classList.add("active");
+      
+      appendSystemTraceLog("ROUTER", `Workspace redirected to frame: view-${targetPaneId}`);
+    }
+
+    // Dynamic Time Greeting logic
+    function getGreetingText(hour) {
+      if (hour < 12) return "Good morning";
+      if (hour < 17) return "Good afternoon";
+      return "Good evening";
+    }
+
+    function injectDynamicGreetingClock() {
+      const currentHour = new Date().getHours();
+      const phrase = getGreetingText(currentHour);
+      document.getElementById("txtTimeAwareGreeting").textContent = `${phrase}, future programmer 👋`;
+    }
+    injectDynamicGreetingClock();
+
+    /* ============ SECTION 6: CURRICULUM SYLLABUS BUILDER & METRICS ============ */
+    let currentSessionUserCacheObj = null;
+    let localReadingMilestonesCacheMap = {};
+
+    function initialSyllabusAccordionStructureBuild() {
+      const container = document.getElementById("curriculumAccordionContainer");
+      container.innerHTML = GRADE10_SYLLABUS_MODULES.map(m => {
+        return `
+          <div class="chapter-node" id="node-${m.id}">
+            <button class="chapter-trigger" onclick="toggleAccordionNodeVisibility('${m.id}')">
+              <div class="chapter-meta">
+                <h3>${m.title}</h3>
+                <p>${m.short}</p>
+              </div>
+              <div class="chapter-indicator">
+                <span class="status-chip" id="statusChip-${m.id}">Not Read</span>
+                <span class="chevron-icon">▼</span>
+              </div>
+            </button>
+            <div class="chapter-content">
+              <div class="chapter-body">
+                ${m.body}
+                <div class="persist-checkpoint-container">
+                  <label class="checkbox-trigger-label">
+                    <input type="checkbox" id="chkTracker-${m.id}" onchange="commitReadingMilestoneStateToggle('${m.id}', this.checked)">
+                    Mark this module as structurally completed
+                  </label>
+                  <span class="mini-tag" style="font-size:11px; color:var(--ink-soft); font-family:var(--mono);">DB Sync</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleAccordionNodeVisibility(chapterId) {
+      const targetNode = document.getElementById(`node-${chapterId}`);
+      const isExpanded = targetNode.classList.contains("expanded");
+      document.querySelectorAll(".chapter-node").forEach(n => n.classList.remove("expanded"));
+      if (!isExpanded) targetNode.classList.add("expanded");
+    }
+
+    function loadUserDatabaseProfileState(userUid) {
+      appendSystemTraceLog("DATABASE_SYNC", `Syncing student profiles with UID: ${userUid}`);
+      
+      db.collection("users").doc(userUid).get().then(doc => {
+        let profile;
+        if (doc.exists()) {
+          profile = doc.data();
+          applyUserProfileDataToUI(profile);
+        } else {
+          // Auto-generate default profile so they do not get locked out
+          const email = (auth.currentUser && auth.currentUser.email) ? auth.currentUser.email : "student@ekataschool.edu.np";
+          const emailLower = email.toLowerCase();
+          const isAdmin = emailLower.startsWith("admin@") || emailLower === "admin@ekataschool.edu.np";
+          profile = {
+            nickname: email.split("@")[0],
+            avatar: isAdmin ? "🛡️" : "🎓",
+            highScore: 0,
+            admin: isAdmin,
+            registrationTimestamp: new Date().toISOString()
+          };
+          db.collection("users").doc(userUid).set(profile).then(() => {
+            applyUserProfileDataToUI(profile);
+          });
+        }
+      }).catch(err => {
+        appendSystemTraceLog("DATABASE_ERR", "Profile sync failed: " + err.message);
+      });
+
+      db.collection("modules").doc(userUid).get().then(doc => {
+        if (doc.exists()) {
+          localReadingMilestonesCacheMap = doc.data();
+        } else {
+          localReadingMilestonesCacheMap = {};
+        }
+        synchronizeInterfaceSyllabusMetricsUI();
+      });
+    }
+
+    function applyUserProfileDataToUI(profile) {
+      currentSessionUserCacheObj = profile;
+      document.getElementById("userNicknameSlot").textContent = profile.nickname || "Student";
+      document.getElementById("userAvatarSlot").textContent = profile.avatar || "🎓";
+      document.getElementById("lblDashboardWelcomeHeader").textContent = `Greetings, ${profile.nickname || 'Programmer'}!`;
+      document.getElementById("dashAssessmentHighScore").textContent = `${profile.highScore || 0} Credits`;
+
+      const navAdminBtn = document.getElementById("navAdminBtn");
+      if (navAdminBtn) {
+        if (profile.admin === true) {
+          navAdminBtn.style.display = "flex";
+          appendSystemTraceLog("ADMIN_AUTH", "Admin authorization key successfully verified.");
+        } else {
+          navAdminBtn.style.display = "none";
+        }
+      }
+    }
+
+    function commitReadingMilestoneStateToggle(chapterId, isCheckedStateValue) {
+      if (!auth.currentUser) return;
+      const userUid = auth.currentUser.uid;
+      
+      localReadingMilestonesCacheMap[chapterId] = isCheckedStateValue;
+      appendSystemTraceLog("DATABASE_WRITE", `Syllabus milestone updated: ${chapterId} -> ${isCheckedStateValue}`);
+      
+      db.collection("modules").doc(userUid).set(localReadingMilestonesCacheMap)
+        .then(() => {
+          synchronizeInterfaceSyllabusMetricsUI();
+          createToastNotification("Syllabus progress successfully synced.");
+        })
+        .catch(err => {
+          appendSystemTraceLog("DATABASE_ERR", err.message);
+        });
+    }
+
+    function synchronizeInterfaceSyllabusMetricsUI() {
+      let completedCount = 0;
+      GRADE10_SYLLABUS_MODULES.forEach(m => {
+        const isRead = !!localReadingMilestonesCacheMap[m.id];
+        const checkbox = document.getElementById(`chkTracker-${m.id}`);
+        const chip = document.getElementById(`statusChip-${m.id}`);
+        
+        if (checkbox) checkbox.checked = isRead;
+        if (chip) {
+          if (isRead) {
+            chip.textContent = "✅ Complete";
+            chip.className = "status-chip complete";
+          } else {
+            chip.textContent = "Not Read";
+            chip.className = "status-chip";
+          }
+        }
+        if (isRead) completedCount++;
+      });
+
+      const pct = Math.round((completedCount / GRADE10_SYLLABUS_MODULES.length) * 100);
+      document.getElementById("headerProgressPctText").textContent = `${pct}%`;
+      document.getElementById("dashReadCount").textContent = `${completedCount} / ${GRADE10_SYLLABUS_MODULES.length}`;
+      
+      const circumference = 100.5;
+      const offset = circumference - (circumference * pct / 100);
+      document.getElementById("headerProgressCircle").style.strokeDashoffset = offset;
+    }
+
+    /* ============ SECTION 7: EMULATED COMPILER SANDBOX (SKULPT) ============ */
+    function updateLineNumbersDisplay() {
+      const textarea = document.getElementById("codeInput");
+      const linesContainer = document.getElementById("editorLineNumbers");
+      const linesCount = textarea.value.split('\n').length;
+      
+      let numbersHtml = "";
+      for (let i = 1; i <= Math.max(5, linesCount); i++) {
+        numbersHtml += `${i}<br>`;
+      }
+      linesContainer.innerHTML = numbersHtml;
+    }
+
+    function clearTerminalStreamConsole() {
+      document.getElementById("terminalOutput").innerHTML = "";
+      appendSystemTraceLog("PLAYGROUND", "Cleared editor terminal output stream console.");
+    }
+
+    function printTerminalStreamLine(text, styleClass = "") {
+      const out = document.getElementById("terminalOutput");
+      const el = document.createElement("div");
+      el.className = `term-line ${styleClass}`;
+      el.textContent = text;
+      out.appendChild(el);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function executePythonCodeSandbox() {
+      const code = document.getElementById("codeInput").value;
+      clearTerminalStreamConsole();
+      printTerminalStreamLine(">>> Compiling and running your Python script...", "ok");
+      
+      Sk.configure({
+        output: (outputText) => { printTerminalStreamLine(outputText, ""); },
+        read: (file) => {
+          if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][file] === undefined) {
+            throw "Standard file resource missing: " + file;
+          }
+          return Sk.builtinFiles["files"][file];
+        },
+        __future__: Sk.python3
+      });
+
+      appendSystemTraceLog("SANDBOX_RUN", "Starting Skulpt compilation sequence.");
+
+      Sk.misceval.asyncToPromise(() => {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+      })
+      .then(() => {
+        printTerminalStreamLine("\n>>> Execution cycle completed successfully.", "ok");
+        appendSystemTraceLog("SANDBOX_SUCCESS", "Skulpt compilation pipeline finished with nominal status.");
+      })
+      .catch((err) => {
+        const errMsg = err.toString();
+        printTerminalStreamLine("\n❌ RUNTIME ERROR DETECTED:\n" + errMsg, "err");
+        appendSystemTraceLog("SANDBOX_EXCEPTION", errMsg);
+      });
+    }
+
+    function injectBoilerplateSnippet(typeId) {
+      const textarea = document.getElementById("codeInput");
+      let snippet = "";
+
+      switch(typeId) {
+        case 'print':
+          snippet = '\nprint("Display raw text values directly")\n';
+          break;
+        case 'ifelse':
+          snippet = '\nscore = 85\nif score >= 80:\n    print("Excellent work!")\nelse:\n    print("Review core material.")\n';
+          break;
+        case 'forloop':
+          snippet = '\nfor index in range(0, 5):\n    print("Iteration cycle count:", index)\n';
+          break;
+        case 'udf':
+          snippet = '\ndef doubleVal(num):\n    # Multiply mathematical input\n    return num * 2\n\nprint(doubleVal(10))\n';
+          break;
+      }
+
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const val = textarea.value;
+
+      textarea.value = val.substring(0, start) + snippet + val.substring(end);
+      textarea.focus();
+      updateLineNumbersDisplay();
+      appendSystemTraceLog("UI_PLAYGROUND", `Injected boilerplate pattern: ${typeId}`);
+    }
+
+    /* ============ SECTION 8: 200-QUESTION PERFORMANCE DIAGNOSTIC EXAM ============ */
+    let ACTIVE_QUESTION_SET = [];
+    let quizActiveIndexPointer = 0;
+    let quizActiveCumulativeScoreCount = 0;
+    let quizRemainingCountdownSeconds = 60;
+    let quizTimerIntervalReferenceId = null;
+
+    function bootSkillTestEngineInstance() {
+      if(!currentSessionUserCacheObj && !isMockMode) {
+        createToastNotification("⚠️ Complete system authorization before entering diagnostics.");
+        return;
+      }
+      
+      appendSystemTraceLog("SKILL_HUB", "Starting interactive performance diagnostics quiz session.");
+      document.getElementById("hubPanel-intro").classList.remove("active");
+      document.getElementById("hubPanel-activeQuiz").classList.add("active");
+      
+      // Select 15 random questions from the loaded pool of 200 questions in questions.js
+      const pool = window.EVALUATION_QUESTION_BANK || [];
+      if (pool.length === 0) {
+        createToastNotification("⚠️ Loading question bank. Please wait.");
+        return;
+      }
+      
+      const shuffled = [...pool].sort(() => 0.5 - Math.random());
+      ACTIVE_QUESTION_SET = shuffled.slice(0, 15);
+      
+      quizActiveIndexPointer = 0;
+      quizActiveCumulativeScoreCount = 0;
+      initializeQuestionPanelStateNode();
+    }
+
+    function calculateSpeedScoreBonus(secondsLeft) {
+      return 100 + (secondsLeft * 2);
+    }
+
+    function initializeQuestionPanelStateNode() {
+      clearInterval(quizTimerIntervalReferenceId);
+      document.getElementById("elQuizRationaleBox").classList.remove("show");
+      document.getElementById("btnQuizNextAction").disabled = true;
+      
+      const qData = ACTIVE_QUESTION_SET[quizActiveIndexPointer];
+      
+      document.getElementById("txtQuizHUDProgress").textContent = `${quizActiveIndexPointer + 1} / ${ACTIVE_QUESTION_SET.length}`;
+      document.getElementById("txtQuizHUDScore").textContent = String(quizActiveCumulativeScoreCount).padStart(4, '0');
+      document.getElementById("lblQuizQuestionText").textContent = `STATION_PROMPT_${quizActiveIndexPointer + 1}: ${qData.q}`;
+      
+      const progressPercent = (quizActiveIndexPointer / ACTIVE_QUESTION_SET.length) * 100;
+      document.getElementById("elQuizProgressBarFill").style.width = `${progressPercent}%`;
+
+      const optionsStack = document.getElementById("boxQuizOptionsContainer");
+      optionsStack.innerHTML = qData.o.map((optText, idx) => {
+        return `<button class="option-button-node" onclick="evaluateSubmittedAnswerOptionChoice(${idx})">${escapeHTMLDataInputStrings(optText)}</button>`;
+      }).join("");
+
+      quizRemainingCountdownSeconds = 60;
+      updateHUDRenderTimerDisplay();
+      
+      quizTimerIntervalReferenceId = setInterval(() => {
+        quizRemainingCountdownSeconds--;
+        updateHUDRenderTimerDisplay();
+        
+        if (quizRemainingCountdownSeconds <= 0) {
+          clearInterval(quizTimerIntervalReferenceId);
+          evaluateSubmittedAnswerOptionChoice(-1); // Automatically submit on timeout
+        }
+      }, 1000);
+    }
+
+    function updateHUDRenderTimerDisplay() {
+      const displayNode = document.getElementById("txtQuizHUDTimer");
+      const timerBox = document.getElementById("hudTimerNode");
+      displayNode.textContent = `${quizRemainingCountdownSeconds}s`;
+      
+      timerBox.className = "hud-stat-box timer-box";
+      if (quizRemainingCountdownSeconds <= 15) timerBox.classList.add("alert");
+      else if (quizRemainingCountdownSeconds <= 30) timerBox.classList.add("warning");
+    }
+
+    function evaluateSubmittedAnswerOptionChoice(chosenIndex) {
+      clearInterval(quizTimerIntervalReferenceId);
+      
+      const qData = ACTIVE_QUESTION_SET[quizActiveIndexPointer];
+      const buttons = document.querySelectorAll("#boxQuizOptionsContainer .option-button-node");
+      
+      buttons.forEach(btn => btn.disabled = true);
+      
+      if (chosenIndex === qData.c) {
+        const bonus = calculateSpeedScoreBonus(quizRemainingCountdownSeconds);
+        quizActiveCumulativeScoreCount += bonus;
+        
+        if(chosenIndex >= 0) buttons[chosenIndex].classList.add("correct");
+        createToastNotification(`⚡ Correct! Awarded: +${bonus} credits.`);
+        appendSystemTraceLog("SKILL_HUB_OK", `Correct assertion at question index: ${quizActiveIndexPointer}`);
+      } else {
+        if(chosenIndex >= 0) buttons[chosenIndex].classList.add("incorrect");
+        buttons[qData.c].classList.add("correct");
+        createToastNotification("❌ Incorrect choice recorded.");
+        appendSystemTraceLog("SKILL_HUB_ERR", `Invalid answer recorded at index: ${quizActiveIndexPointer}`);
+      }
+
+      document.getElementById("lblQuizRationaleText").textContent = qData.r;
+      document.getElementById("elQuizRationaleBox").classList.add("show");
+      
+      document.getElementById("btnQuizNextAction").disabled = false;
+      if(quizActiveIndexPointer === ACTIVE_QUESTION_SET.length - 1) {
+        document.getElementById("btnQuizNextAction").textContent = "Finalize Assessment Cycle";
+      } else {
+        document.getElementById("btnQuizNextAction").textContent = "Next Question";
+      }
+    }
+
+    function advanceQuizToNextTargetStage() {
+      if (quizActiveIndexPointer < ACTIVE_QUESTION_SET.length - 1) {
+        quizActiveIndexPointer++;
+        initializeQuestionPanelStateNode();
+      } else {
+        commitFinalCreditsToDatabaseLedger();
+      }
+    }
+
+    function commitFinalCreditsToDatabaseLedger() {
+      document.getElementById("hubPanel-activeQuiz").classList.remove("active");
+      document.getElementById("hubPanel-results").classList.add("active");
+      document.getElementById("lblFinalScoreValue").textContent = `${quizActiveCumulativeScoreCount} Credits`;
+      
+      if (!auth.currentUser) return;
+      const userUid = auth.currentUser.uid;
+      const name = currentSessionUserCacheObj ? currentSessionUserCacheObj.nickname : auth.currentUser.email.split("@")[0];
+
+      appendSystemTraceLog("DATABASE_WRITE", `Publishing test performance metrics: ${quizActiveCumulativeScoreCount}`);
+      
+      let currentHighScore = (currentSessionUserCacheObj && currentSessionUserCacheObj.highScore) ? currentSessionUserCacheObj.highScore : 0;
+      if (quizActiveCumulativeScoreCount > currentHighScore) {
+        db.collection("users").doc(userUid).set({ highScore: quizActiveCumulativeScoreCount }, { merge: true });
+        document.getElementById("dashAssessmentHighScore").textContent = `${quizActiveCumulativeScoreCount} Credits`;
+      }
+
+      db.collection("leaderboard").add({
+        name: name,
+        uid: userUid,
+        score: quizActiveCumulativeScoreCount,
+        date: new Date().toLocaleDateString(),
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      })
+      .then(() => {
+        createToastNotification("🏆 Score successfully logged to the leaderboard.");
+      });
+    }
+
+    function resetQuizHubToDefaultState() {
+      document.getElementById("hubPanel-results").classList.remove("active");
+      document.getElementById("hubPanel-intro").classList.add("active");
+    }
+
+    /* Scoreboard rendering functions */
+    let currentLiveLeaderboardEntriesArray = [];
+    
+    function initializeGlobalLeaderboardSync() {
+      db.collection("leaderboard")
+        .onSnapshot((querySnapshot) => {
+          const list = [];
+          querySnapshot.forEach((doc) => {
+            list.push(doc.data());
+          });
+          
+          list.sort((a, b) => (b.score || 0) - (a.score || 0));
+          currentLiveLeaderboardEntriesArray = list.slice(0, 10); // Display top 10 rankings
+          triggerScoreboardUIRebuildRender(currentLiveLeaderboardEntriesArray);
+        });
+    }
+
+    function triggerScoreboardUIRebuildRender(recordsArray) {
+      const container = document.getElementById("leaderboardTableRowsContainer");
+      if (!container) return;
+
+      if (recordsArray.length === 0) {
+        container.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--ink-soft); padding:16px;">Awaiting test submissions...</td></tr>`;
+        return;
+      }
+
+      container.innerHTML = recordsArray.map((row, idx) => {
+        const rank = idx + 1;
+        let badge = String(rank);
+        if (rank === 1) badge = "🥇 1st Place";
+        else if (rank === 2) badge = "🥈 2nd Place";
+        else if (rank === 3) badge = "🥉 3rd Place";
+
+        const isMe = auth.currentUser && row.uid === auth.currentUser.uid;
+        const cls = isMe ? 'class="me"' : '';
+
+        return `
+          <tr ${cls}>
+            <td><strong>${badge}</strong></td>
+            <td>${escapeHTMLDataInputStrings(row.name || "Student")}</td>
+            <td>${row.score || 0}</td>
+            <td>${row.date || "Nominal Session"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function triggerCSVDataExportPayload() {
+      if (currentLiveLeaderboardEntriesArray.length === 0) {
+        createToastNotification("⚠️ No data available to export.");
+        return;
+      }
+
+      appendSystemTraceLog("CSV_EXPORT", "Assembling raw ledger rows into comma-separated buffers.");
+      const header = "Rank,Student,Credits,Date\n";
+      const rows = currentLiveLeaderboardEntriesArray.map((r, i) => {
+        return `${i + 1},"${(r.name || '').replace(/"/g, '""')}",${r.score || 0},${r.date || ''}`;
+      }).join("\n");
+
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "EKATA_LAB_LEDGER.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      createToastNotification("📥 CSV download pipeline launched.");
+    }
+
+    /* ============ SECTION 9: INTERACTIVE AUTOMATED TESTING MODULE ============ */
+    function runAutomatedDiagnostics() {
+      appendSystemTraceLog("TEST_RUNNER", "Triggering functional diagnostic assertions...");
+      const results = [];
+      
+      // Test 1: Time Greeting Generator
+      try {
+        const testGreet = getGreetingText(8); // 8 AM
+        const ok = (testGreet === "Good morning");
+        results.push({ name: "Greeting Assert (Morning)", passed: ok, detail: `Received "${testGreet}" for 8:00 AM` });
+      } catch (e) {
+        results.push({ name: "Greeting Assert (Morning)", passed: false, detail: e.toString() });
+      }
+
+      // Test 2: Quiz Speed Bonus Formula
+      try {
+        const bonus = calculateSpeedScoreBonus(30); // 30s left
+        const expected = 100 + 30 * 2; // 160
+        const ok = (bonus === expected);
+        results.push({ name: "Quiz Score Bonus Formula", passed: ok, detail: `Calculated ${bonus} credits (expected ${expected})` });
+      } catch (e) {
+        results.push({ name: "Quiz Score Bonus Formula", passed: false, detail: e.toString() });
+      }
+
+      // Test 3: Sandbox Compiler State Check
+      try {
+        const ok = (typeof Sk !== 'undefined' && typeof Sk.importMainWithBody === 'function');
+        results.push({ name: "Skulpt Interpreter Status", passed: ok, detail: ok ? "Library correctly mapped" : "Library unresolved" });
+      } catch (e) {
+        results.push({ name: "Skulpt Interpreter Status", passed: false, detail: e.toString() });
+      }
+
+      // Test 4: HTML Input Sanitization Security Guard
+      try {
+        const dirty = "<script>alert(1)</sc" + "ript>";
+        const clean = escapeHTMLDataInputStrings(dirty);
+        const ok = !clean.includes("<") && !clean.includes(">");
+        results.push({ name: "Input Sanitizer Filter Assert", passed: ok, detail: `Escaped output: ${clean}` });
+      } catch (e) {
+        results.push({ name: "Input Sanitizer Filter Assert", passed: false, detail: e.toString() });
+      }
+
+      // Log results out
+      results.forEach(res => {
+        const flag = res.passed ? "🟢 PASS" : "🔴 FAIL";
+        appendSystemTraceLog("ASSERT_LOG", `[${flag}] ${res.name} : ${res.detail}`);
+      });
+
+      const passedCount = results.filter(r => r.passed).length;
+      createToastNotification(`Testing complete: ${passedCount}/${results.length} assertions validated.`);
+    }
+
+    /* ============ SECTION 9C: BYPASS / MODES & SYSTEM ENVIRONMENT SYNC ============ */
+    function updateSystemModeVisualLabels() {
+      const badgeCurrentMode = document.getElementById("badgeCurrentMode");
+      const txtSystemModeLabel = document.getElementById("txtSystemModeLabel");
+      const indicatorDot = document.getElementById("indicatorDot");
+      const btnToggleSandboxMode = document.getElementById("btnToggleSandboxMode");
+
+      if (isMockMode) {
+        if (badgeCurrentMode) {
+          badgeCurrentMode.textContent = "Sandbox (Offline)";
+          badgeCurrentMode.style.background = "rgba(245, 158, 11, 0.15)";
+          badgeCurrentMode.style.color = "var(--orange)";
+        }
+        if (txtSystemModeLabel) {
+          txtSystemModeLabel.textContent = "System: Sandbox Mode";
+        }
+        if (indicatorDot) {
+          indicatorDot.style.background = "var(--orange)";
+        }
+        if (btnToggleSandboxMode) {
+          btnToggleSandboxMode.textContent = "🔌 Use Live Firebase";
+        }
+      } else {
+        if (badgeCurrentMode) {
+          badgeCurrentMode.textContent = "Live Firebase";
+          badgeCurrentMode.style.background = "rgba(16, 185, 129, 0.15)";
+          badgeCurrentMode.style.color = "var(--green)";
+        }
+        if (txtSystemModeLabel) {
+          txtSystemModeLabel.textContent = "System: Live Firebase";
+        }
+        if (indicatorDot) {
+          indicatorDot.style.background = "var(--green)";
+        }
+        if (btnToggleSandboxMode) {
+          btnToggleSandboxMode.textContent = "🔌 Force Local Sandbox";
+        }
+      }
+    }
+
+    // Run this visual synchronization immediately
+    updateSystemModeVisualLabels();
+
+    document.getElementById("btnQuickAdminFill").addEventListener("click", () => {
+      const loginEmail = document.getElementById("loginEmail");
+      const loginPassword = document.getElementById("loginPassword");
+      if (loginEmail && loginPassword) {
+        loginEmail.value = "admin@ekataschool.edu.np";
+        loginPassword.value = "admin123";
+        createToastNotification("⚡ Admin credentials auto-filled! Click 'Sign In' to enter.");
+      }
+    });
+
+    document.getElementById("btnToggleSandboxMode").addEventListener("click", () => {
+      if (isMockMode) {
+        localStorage.removeItem("force_mock_mode");
+        createToastNotification("Switching to Live Firebase... Page reloading.");
+      } else {
+        localStorage.setItem("force_mock_mode", "true");
+        createToastNotification("Switching to Local Sandbox (Mock Mode)... Page reloading.");
+      }
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    });
+
+    /* ============ SECTION 10: USER STATE SYNC HANDLER ============ */
+    auth.onAuthStateChanged((user) => {
+      const authOverlay = document.getElementById("authOverlay");
+      const appShell = document.getElementById("appShell");
+
+      if (user) {
+        appendSystemTraceLog("AUTH_STATE", `Access token authenticated successfully for user: ${user.email}`);
+        authOverlay.style.display = "none";
+        appShell.classList.add("authenticated");
+        
+        loadSyllabusChaptersFromStore();
+        loadUserDatabaseProfileState(user.uid);
+        initializeGlobalLeaderboardSync();
+      } else {
+        appendSystemTraceLog("AUTH_STATE", "No active verification token. Displaying login portal overlay gate.");
+        authOverlay.style.display = "flex";
+        appShell.classList.remove("authenticated");
+      }
+    });
+  </script>
+</body>
+</html>
