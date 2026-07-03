@@ -516,28 +516,6 @@
           <button type="button" style="margin-top:8px; font-size:12px; opacity:0.8;" onclick="toggleAuthView('forgot')">Forgot Password?</button>
         </div>
 
-        <!-- Admin & Sandbox Quick Access Guide -->
-        <div style="margin-top: 20px; padding: 14px; border-radius: 12px; background: var(--bg-soft); border: 1px dashed var(--line); font-size: 13px; text-align: left;">
-          <div style="font-weight: 700; color: var(--indigo-dark); display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-            <span>🛡️ Quick Pass & Sandbox</span>
-            <span id="badgeCurrentMode" class="mini-tag" style="font-size: 10px; background: var(--indigo-light); color: var(--indigo); font-family: var(--mono); padding: 1px 6px; border-radius: 4px;">Detecting...</span>
-          </div>
-          <p style="color: var(--ink-soft); font-size: 12px; line-height: 1.4; margin-bottom: 8px;">
-            For immediate testing without setting up real Firebase Console configuration, switch to Sandbox Mode or use the pre-seeded credentials below.
-          </p>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-            <button type="button" id="btnQuickAdminFill" style="background: var(--indigo); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.15s ease;">
-              ⚡ Quick Admin Auto-Fill
-            </button>
-            <button type="button" id="btnToggleSandboxMode" style="background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.15s ease;">
-              🔌 Force Local Sandbox
-            </button>
-          </div>
-          <div style="font-family: var(--mono); font-size: 11px; color: var(--ink-soft); background: var(--card); padding: 8px; border-radius: 6px; border: 1px solid var(--line);">
-            <div>• Admin Email: <strong style="color: var(--ink);">admin@ekataschool.edu.np</strong></div>
-            <div>• Admin Password: <strong style="color: var(--ink);">admin123</strong></div>
-          </div>
-        </div>
       </div>
 
       <!-- Registration View with Custom Avatar Selection -->
@@ -1987,28 +1965,34 @@ print(simple_interest(5000, 2))</pre>
     // Run this visual synchronization immediately
     updateSystemModeVisualLabels();
 
-    document.getElementById("btnQuickAdminFill").addEventListener("click", () => {
-      const loginEmail = document.getElementById("loginEmail");
-      const loginPassword = document.getElementById("loginPassword");
-      if (loginEmail && loginPassword) {
-        loginEmail.value = "admin@ekataschool.edu.np";
-        loginPassword.value = "admin123";
-        createToastNotification("⚡ Admin credentials auto-filled! Click 'Sign In' to enter.");
-      }
-    });
+    const btnQuickAdminFill = document.getElementById("btnQuickAdminFill");
+    if (btnQuickAdminFill) {
+      btnQuickAdminFill.addEventListener("click", () => {
+        const loginEmail = document.getElementById("loginEmail");
+        const loginPassword = document.getElementById("loginPassword");
+        if (loginEmail && loginPassword) {
+          loginEmail.value = "admin@ekataschool.edu.np";
+          loginPassword.value = "admin123";
+          createToastNotification("⚡ Admin credentials auto-filled! Click 'Sign In' to enter.");
+        }
+      });
+    }
 
-    document.getElementById("btnToggleSandboxMode").addEventListener("click", () => {
-      if (isMockMode) {
-        localStorage.removeItem("force_mock_mode");
-        createToastNotification("Switching to Live Firebase... Page reloading.");
-      } else {
-        localStorage.setItem("force_mock_mode", "true");
-        createToastNotification("Switching to Local Sandbox (Mock Mode)... Page reloading.");
-      }
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-    });
+    const btnToggleSandboxMode = document.getElementById("btnToggleSandboxMode");
+    if (btnToggleSandboxMode) {
+      btnToggleSandboxMode.addEventListener("click", () => {
+        if (isMockMode) {
+          localStorage.removeItem("force_mock_mode");
+          createToastNotification("Switching to Live Firebase... Page reloading.");
+        } else {
+          localStorage.setItem("force_mock_mode", "true");
+          createToastNotification("Switching to Local Sandbox (Mock Mode)... Page reloading.");
+        }
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      });
+    }
 
     /* ============ SECTION 10: USER STATE SYNC HANDLER ============ */
     auth.onAuthStateChanged((user) => {
