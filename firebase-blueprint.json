@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "Chapter": {
+      "title": "Chapter",
+      "description": "A curriculum lesson module containing Python or computer networks content.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the chapter." },
+        "title": { "type": "string", "description": "Title of the chapter." },
+        "short": { "type": "string", "description": "Short summary or core objectives." },
+        "body": { "type": "string", "description": "The detailed lesson content formatted in HTML." },
+        "order": { "type": "number", "description": "Display sort order." }
+      },
+      "required": ["id", "title", "short", "body", "order"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile with personal scores and metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Authentication UID." },
+        "email": { "type": "string", "format": "email", "description": "User email address." },
+        "name": { "type": "string", "description": "Full display name of the user." },
+        "highScore": { "type": "number", "description": "Top score achieved in the diagnostic exam." },
+        "role": { "type": "string", "enum": ["student", "teacher", "admin"], "description": "User clearance privilege level." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the profile was created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "When the profile was last modified." }
+      },
+      "required": ["email", "name"]
+    },
+    "UserModule": {
+      "title": "UserModule",
+      "description": "A record tracking which chapters/modules have been read and completed by a student.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique authentication ID." }
+      },
+      "required": []
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "A score entry on the global diagnostic exam leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique authentication ID." },
+        "name": { "type": "string", "description": "The student's display name." },
+        "email": { "type": "string", "format": "email", "description": "The student's email address." },
+        "score": { "type": "number", "description": "Achieved assessment score." },
+        "timestamp": { "type": "number", "description": "Epoch timestamp of when the test was finalized." }
+      },
+      "required": ["uid", "name", "email", "score", "timestamp"]
+    }
+  },
+  "firestore": {
+    "chapters/{chapterId}": {
+      "schema": "Chapter",
+      "description": "Collection of educational syllabus units."
+    },
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user details and high scores."
+    },
+    "modules/{userId}": {
+      "schema": "UserModule",
+      "description": "Read milestone tracking for chapters completed by each user."
+    },
+    "leaderboard/{entryId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Global log of high-scoring exam submissions."
+    }
+  }
+}

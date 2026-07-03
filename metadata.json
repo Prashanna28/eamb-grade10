@@ -1,0 +1,8 @@
+{
+  "name": "Ekata Python Lab Portal",
+  "description": "An integrated Python learning portal for Ekata Awasiya Madhyamik Bidhyalaya Grade 10 students, featuring interactive curriculum modules, an emulated compiler sandbox, multiple-choice skill tests with rationales, and dynamic progress metrics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

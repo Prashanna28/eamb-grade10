@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------------------
+    // GLOBAL REUSABLE HELPERS
+    // -----------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == '1da15cs181.cs@drait.edu.in' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher'
+      );
+    }
+
+    // -----------------------------------------------------------------
+    // ENTITY SCHEMAS & VALIDATION BLUEPRINTS (Anti-Update-Gaps)
+    // -----------------------------------------------------------------
+    function isValidChapter(data) {
+      return data.keys().hasAll(['id', 'title', 'short', 'body', 'order']) &&
+             data.keys().size() == 5 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.short is string && data.short.size() <= 500 &&
+             data.body is string && data.body.size() <= 100000 &&
+             data.order is number;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'name']) &&
+             data.email is string && data.email.size() <= 128 &&
+             data.name is string && data.name.size() <= 128 &&
+             (!('role' in data) || (data.role is string && data.role in ['student', 'teacher', 'admin'])) &&
+             (!('highScore' in data) || data.highScore is number);
+    }
+
+    function isValidUserModule(data) {
+      return data.keys().size() <= 100; // Limit keys to prevent resource exhaustion attacks
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'score', 'timestamp']) &&
+             data.keys().size() == 5 &&
+             data.uid is string && data.uid == request.auth.uid &&
+             data.name is string && data.name.size() <= 128 &&
+             data.email is string && data.email.size() <= 128 &&
+             data.score is number && data.score >= 0 &&
+             data.timestamp is number;
+    }
+
+    // -----------------------------------------------------------------
+    // SECURITY RULES PER COLLECTION
+    // -----------------------------------------------------------------
+
+    // Chapters Collection (Syllabus Units)
+    match /chapters/{chapterId} {
+      allow read: if true;
+      allow write: if isAdmin() && isValidId(chapterId) && isValidChapter(incoming());
+    }
+
+    // Users Collection (User Profiles)
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidUser(incoming()) && incoming().role == 'student';
+      allow update: if isSignedIn() && isValidId(userId) && (
+        isAdmin() || 
+        (request.auth.uid == userId && isValidUser(incoming()) && incoming().role == existing().role)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Modules Collection (Student reading milestones)
+    match /modules/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidUserModule(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Leaderboard Collection (Diagnostic exam scores)
+    match /leaderboard/{entryId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(entryId) && isValidLeaderboardEntry(incoming());
+      allow update, delete: if isAdmin();
+    }
+  }
+}

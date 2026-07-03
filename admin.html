@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Admin Terminal · Ekata Awasiya Madhyamik Bidhyalaya</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Firebase Compat Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --indigo: #4f46e5;
+      --indigo-light: #eef2ff;
+      --indigo-dark: #3730a3;
+      --green: #10b981;
+      --green-light: #ecfdf5;
+      --red: #ef4444;
+      --red-light: #fef2f2;
+      --amber: #f59e0b;
+      --amber-light: #fffbeb;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --line: #cbd5e1;
+      --radius: 12px;
+      --mono: 'JetBrains Mono', 'Courier New', monospace;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.2s ease-out forwards;
+    }
+    @keyframes toastIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* AUTH SHIELD OVERLAY */
+    .admin-auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: #1e293b;
+      color: #f8fafc;
+      width: 100%;
+      max-width: 440px;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
+      border: 1px solid #334155;
+    }
+    .auth-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .auth-subtitle {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+    .form-control {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #fff;
+      transition: all 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--indigo);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+    .btn-submit:hover {
+      background: var(--indigo-dark);
+    }
+
+    /* MAIN CONTAINER LAYOUT */
+    .admin-header {
+      background: #1e293b;
+      color: #fff;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+    }
+    .header-left h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .header-left p {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+    }
+    .status-pill.sandbox {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 32px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      flex-grow: 1;
+    }
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 3fr 2fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+
+    /* UTILITIES */
+    textarea.form-control {
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+    .btn-primary {
+      background: var(--indigo);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover {
+      background: var(--indigo-dark);
+    }
+
+    /* SCROLLABLE LOGS */
+    .logs-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 16px;
+      border-radius: 8px;
+      height: 240px;
+      overflow-y: auto;
+      border: 1px solid #1e293b;
+      white-space: pre-wrap;
+    }
+
+    /* LEADERBOARD ADMIN ROW */
+    .lead-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+    .lead-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lead-score {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--indigo);
+    }
+    .lead-actions button {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .lead-actions button:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- AUTH PORTAL OVERLAY (Saves permissions validation) -->
+  <div id="adminAuthOverlay" class="admin-auth-overlay">
+    <div class="auth-card">
+      <div class="auth-title">🛡️ Admin Clearance</div>
+      <div class="auth-subtitle">Verify administrative authorization token.</div>
+      
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="authEmail" class="form-control" placeholder="admin@ekataschool.edu.np" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="authPassword" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-submit">🔐 Grant Authorization</button>
+      </form>
+
+      <!-- Sandbox Quick Access Guide -->
+      <div style="margin-top: 24px; padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.05); font-size: 12px; border: 1px dashed #334155;">
+        <div style="font-weight: 700; color: #fff; margin-bottom: 4px;">⚡ Quick Sandbox Mode</div>
+        <p style="color: #94a3b8; line-height: 1.4; margin-bottom: 8px;">
+          For direct evaluation without setting up actual Firebase consoles, toggle Offline Sandbox mode.
+        </p>
+        <button type="button" id="btnToggleSandboxOnLogin" style="background: rgba(255,255,255,0.1); border: 1px solid #475569; border-radius: 4px; color: #fff; font-size: 11px; padding: 4px 10px; cursor: pointer; font-weight: 600;">
+          Detecting Mode...
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SYSTEM SHELL -->
+  <header class="admin-header">
+    <div class="header-left">
+      <h1>🛠️ Lab System Administration</h1>
+      <p>Manage curriculum units, purge global leaderboards, and monitor trace telemetry logs.</p>
+    </div>
+    <div class="header-actions">
+      <span id="txtAdminSystemMode" class="status-pill">System: Online</span>
+      <button class="btn-secondary" id="btnExitAdmin">🚪 Exit Terminal</button>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- LEFT COLUMN: CHAPTERS & CONTENT CONTROLS -->
+    <section style="display: flex; flex-direction: column; gap: 24px;">
+      
+      <!-- ADD/EDIT CHAPTERS CARD -->
+      <div class="card">
+        <div class="card-title">📖 Publish Custom Syllabus Chapter</div>
+        
+        <form id="formAdminAddChapter" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Chapter Unique ID</label>
+              <input type="text" id="adminChapterId" class="form-control" placeholder="ch6_networking" required style="background: #f8fafc; color: var(--ink); border: 1px solid var(--line);">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Chapter Display Title</label>
+              <input type="text" id="adminChapterTitle" class="form-control" placeholder="Chapter 6 — Advanced Routing" required style="background: #f8fafc; color: var(--ink); border: 1px solid var(--line);">
+            </div>
+          </div>
+          
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Short Description Summary</label>
+            <input type="text" id="adminChapterShort" class="form-control" placeholder="Detailed analysis of IPv4 subnet calculations and routing topologies." required style="background: #f8fafc; color: var(--ink); border: 1px solid var(--line);">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Rich Body Content (HTML tags allowed)</label>
+            <textarea id="adminChapterBody" class="form-control" rows="8" placeholder="<div class='lesson-section'><h4>📌 Topic Core</h4><p>Details here...</p></div>" required style="background: #f8fafc; color: var(--ink); border: 1px solid var(--line); font-family: var(--mono);"></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+            <button type="button" class="btn-secondary" id="btnRestoreDefaults" style="color: var(--indigo); border-color: var(--indigo); background: #fff;">
+              ♻️ Reset to Standard Book Chapters
+            </button>
+            <button type="submit" class="btn-primary" style="padding: 10px 24px;">🚀 Publish Chapter Unit</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- DELETE CHAPTERS CARD -->
+      <div class="card">
+        <div class="card-title" style="color: var(--red);">🗑️ Purge Syllabus Chapters</div>
+        <p style="font-size: 13px; color: var(--ink-soft); line-height: 1.4;">
+          Deleting a syllabus chapter removes it instantly from the student landing interface.
+        </p>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <select id="adminChapterSelect" class="form-control" style="background:#fff; color:var(--ink); border-color:var(--line); max-width: 400px;">
+            <option value="">Loading chapters...</option>
+          </select>
+          <button id="btnAdminDeleteChapter" class="btn-danger">🗑️ Purge Chapter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: LEADERBOARDS & TELEMETRY LOGS -->
+    <section style="display: flex; flex-direction: column; gap: 24px;">
+      
+      <!-- LEADERBOARD CONTROL CARD -->
+      <div class="card">
+        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
+          <span>🏆 Student Score Records</span>
+          <button id="btnAdminResetLeaderboard" class="btn-danger" style="font-size:11px; padding: 4px 10px;">🚨 Clear All Scores</button>
+        </div>
+        
+        <div id="adminLeaderboardList" style="display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto;">
+          <div style="text-align: center; color: var(--ink-soft); font-size: 13px; padding: 20px;">
+            No records synced. Load state by granting admin clearance.
+          </div>
+        </div>
+      </div>
+
+      <!-- TELEMETRY SYSTEM LOGS -->
+      <div class="card">
+        <div class="card-title">📝 System Telemetry Log Traces</div>
+        <div class="logs-box" id="adminLogsArea">SYSTEM_LOGGER: Boot sequence verified. Clearances required.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DATABASE CONFIG & CONTROLS BINDING SCRIPT -->
+  <script>
+    // Copy fallback config directly matching index.html
+    const firebaseConfig = {
+      apiKey: "AIzaSyC952bjFcfM_ha5dkucKmqYoV81H9Eh8h0",
+      authDomain: "gen-lang-client-0426473369.firebaseapp.com",
+      projectId: "gen-lang-client-0426473369",
+      storageBucket: "gen-lang-client-0426473369.firebasestorage.app",
+      messagingSenderId: "607415367873",
+      appId: "1:607415367873:web:480d392c5bf6f1cec17c40"
+    };
+
+    let firebaseApp, auth, db;
+    let isMockMode = (localStorage.getItem("force_mock_mode") === "true");
+
+    function createToastNotification(message) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<span>ℹ️</span> <span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4000);
+    }
+
+    function appendSystemTraceLog(tag, raw) {
+      const logsArea = document.getElementById("adminLogsArea");
+      const timestamp = new Date().toLocaleTimeString();
+      const message = `[${timestamp}] [${tag}] ${raw}\n`;
+      logsArea.textContent = message + logsArea.textContent;
+    }
+
+    // Set up LocalStorage Fallbacks for fully functioning Sandbox state
+    function getLocalStore(key, defaultValue) {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : defaultValue;
+    }
+    function setLocalStore(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    const DEFAULT_BOOK_SYLLABUS = [
+      {
+        id: "unit1_network",
+        title: "Unit 1 — Computer Network and Communication",
+        short: "Guided & Unguided Media, topologies, network devices (CAT6, Router, Switch), IPv4 vs IPv6, and Internet vs Intranet.",
+        body: `
+          <div class="lesson-section">
+            <h4>📡 Guided & Unguided Transmission Media</h4>
+            <p><strong>Guided Media</strong> uses physical conductors (wired) such as <strong>CAT6 cables</strong> (capable of 1 Gbps up to 100 meters) and <strong>Optical Fiber Cables</strong> (sending light pulses at near light speed, over 200,000 km/s). Optical connectors include Straight Tip (ST), SC, and SMA.</p>
+            <p><strong>Unguided Media</strong> sends wireless signals through the air. Examples: <strong>Wi-Fi</strong> (operating on 2.4 GHz and 5 GHz frequency bands), <strong>Bluetooth</strong> (using Frequency Hopping Spread Spectrum - FHSS), and <strong>RFID</strong> (utilizing active or passive tags scanned by electromagnetic reader fields).</p>
+            
+            <h4>⚙️ Network Architectures & Topologies</h4>
+            <p><strong>Star Topology:</strong> Most common network layout; connects all workstations to a central hub or switch device.</p>
+            <p><strong>Bus Topology:</strong> Uses a single central cable segment with terminators at both starting and ending points.</p>
+            <p><strong>Ring Topology:</strong> Forms a closed loop transferring data sequentially between workstations.</p>
+            
+            <h4>📊 Protocol Collections & IP Addressing</h4>
+            <p>Network commands for troubleshooting include <code>ping</code>, <code>ipconfig</code>, and <code>tracert</code>. Protocols define exchange rules: <strong>DHCP</strong> allocates dynamic IP addresses, <strong>SMTP</strong> serves emails, and <strong>FTP</strong> delivers files.</p>
+            <div class="type-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
+              <div class="type-chip" style="background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
+                <strong>IPv4 Protocol</strong>
+                <p>• 32-bit address length<br>• Dotted-decimal notation<br>• Header: 20-60 bytes</p>
+              </div>
+              <div class="type-chip" style="background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
+                <strong>IPv6 Protocol</strong>
+                <p>• 128-bit address length<br>• Hexadecimal notation<br>• Built-in encryption/auth</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "unit2_dbms",
+        title: "Unit 2 — Database Management System (DBMS)",
+        short: "Structured tables, fields and rows, relationships (1:1, 1:M, M:N), constraints, and detailed DDL / DML SQL commands.",
+        body: `
+          <div class="lesson-section">
+            <h4>📊 Database Structures & Key Constraints</h4>
+            <p>A database is a systematic way of organizing data into relational tables with defined schemas (rows/records and columns/fields).</p>
+            <p><strong>Primary Key:</strong> Uniquely identifies each row, cannot accept duplicate or NULL entries.</p>
+            <p><strong>Foreign Key:</strong> References the primary key of another table to create relational links.</p>
+            <p><strong>Composite Key:</strong> Combines two or more columns to create unique row identifiers.</p>
+            
+            <h4>⚙️ SQL Commands Breakdown</h4>
+            <p>Structured Query Language (SQL) is categorized into sub-languages:</p>
+            <ul>
+              <li><strong>Data Definition Language (DDL):</strong> Defines structural assets (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>RENAME</code>).</li>
+              <li><strong>Data Manipulation Language (DML):</strong> Works with row contents (<code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>).</li>
+            </ul>
+            
+            <h4>🔍 SQL Query Example</h4>
+            <pre class="code-block" style="background:#1e293b; color:#fff; padding:12px; border-radius:6px; font-family:var(--mono); font-size:12.5px; overflow-x:auto;">
+-- Add a new student record
+INSERT INTO students (ID, Name, Class) VALUES (101, "Binay Adhikari", 10);
+
+-- Filter with wildcard LIKE
+SELECT Name, Class FROM students WHERE Name LIKE "A%";</pre>
+          </div>
+        `
+      },
+      {
+        id: "unit3_multimedia",
+        title: "Unit 3 — Interactive Multimedia Technologies",
+        short: "Raster vs Vector graphics, audio waveforms (WAV/MP3), video resolution (SD/HD/FHD), and editing in Pixlr and CapCut.",
+        body: `
+          <div class="lesson-section">
+            <h4>🎨 Raster vs Vector Graphics</h4>
+            <p><strong>Raster Graphics (Bitmaps):</strong> Composed of grids of pixels (e.g., JPG, PNG with transparency support, and GIF looping animations). Quality degrades when stretched.</p>
+            <p><strong>Vector Graphics:</strong> Defined using mathematical formulas of Bezier curves (e.g., SVG). They scale infinitely without losing sharp quality.</p>
+            
+            <h4>🔊 Sound wave representation</h4>
+            <p>Sound pressure changes over time are visualised using an <strong>Audio Waveform</strong> graph, showing <strong>Amplitude</strong> (loudness/height) and <strong>Wavelength</strong> (pitch/frequency width). Formats include compressed <strong>MP3 / AAC</strong> and uncompressed raw <strong>WAV</strong>.</p>
+            
+            <h4>🎬 Video resolutions & Timeline Editing</h4>
+            <p>Video consists of individual sequential picture frames measured in Frames Per Second (FPS). Standard resolutions:</p>
+            <ul>
+              <li><strong>SD:</strong> 720 x 480 pixels (Standard definition)</li>
+              <li><strong>HD:</strong> 1280 x 720 pixels (High definition)</li>
+              <li><strong>FHD:</strong> 1920 x 1080 pixels (Full high definition)</li>
+            </ul>
+            <p>Textbook covered editors include <strong>Pixlr X</strong> (image layering/cutouts), <strong>Audiomass</strong> (browser wave recording via R key), and <strong>CapCut</strong> (video split cuts and transition layers).</p>
+          </div>
+        `
+      },
+      {
+        id: "unit4_python",
+        title: "Unit 4 — Programming in Python & Libraries",
+        short: "Conditional branches, loop statements, UDF modularity, error try-except handling, and Pandas/Turtle modules.",
+        body: `
+          <div class="lesson-section">
+            <h4>🐍 Core Python Programming</h4>
+            <p>Python is an interpreted, indentation-strict language. IndentationError is triggered if nested blocks are misaligned.</p>
+            
+            <h4>📊 Library collections</h4>
+            <ul>
+              <li><strong>Pandas:</strong> Analysis of structured CSV sheets using DataFrames (e.g., <code>pd.read_csv("employee.csv")</code>, <code>df.to_csv("products.csv", index=False)</code>).</li>
+              <li><strong>Turtle:</strong> Screen vector graphing via drawing pen commands (e.g., <code>forward(distance)</code>, <code>penup()</code>, <code>begin_fill()</code>).</li>
+              <li><strong>Matplotlib:</strong> Low-level graph plotting library (e.g., <code>plt.scatter()</code>, <code>plt.bar()</code>, <code>plt.show()</code>).</li>
+            </ul>
+            
+            <h4>🛠️ Exception Handling System</h4>
+            <pre class="code-block" style="background:#1e293b; color:#fff; padding:12px; border-radius:6px; font-family:var(--mono); font-size:12.5px; overflow-x:auto;">
+try:
+    num = int(input("Enter numerator: "))
+    res = 100 / num
+except ZeroDivisionError:
+    print("Cannot divide by zero!")
+finally:
+    print("Process complete.")</pre>
+          </div>
+        `
+      },
+      {
+        id: "unit5_aitech",
+        title: "Unit 5 — AI and Contemporary Technologies",
+        short: "Supervised vs Unsupervised ML, robotics, generative systems (ChatGPT/Gemini), cloud structures (SaaS/PaaS/IaaS), and e-Education.",
+        body: `
+          <div class="lesson-section">
+            <h4>🤖 AI, Machine Learning & Robotics</h4>
+            <p><strong>Supervised Learning:</strong> Training computers using labeled datasets with known correct answers (e.g., spam detection filters).</p>
+            <p><strong>Unsupervised Learning:</strong> Providing unlabelled raw facts for systems to group patterns or clusters independently.</p>
+            <p><strong>Generative AI:</strong> Creative models (ChatGPT, Gemini, Copilot) generating text, sound vectors, code lines, or images from prompts.</p>
+            
+            <h4>☁️ Cloud Service Models</h4>
+            <ul>
+              <li><strong>SaaS (Software as a Service):</strong> Ready-to-use internet software (e.g., Gmail, Google Docs).</li>
+              <li><strong>PaaS (Platform as a Service):</strong> Coding sandbox environments (e.g., Google App Engine).</li>
+              <li><strong>IaaS (Infrastructure as a Service):</strong> Virtual hardware machines and raw cloud storage (e.g., Google Drive, OneDrive).</li>
+            </ul>
+
+            <h4>🏫 Contemporary e-Services</h4>
+            <p><strong>e-Commerce:</strong> Digital trading, e.g., Daraz in Nepal. Challenges involve credit fraud risks and item mismatches.</p>
+            <p><strong>e-Governance:</strong> Online administrative portals, e.g., online driving license and passport requests in Nepal.</p>
+            <p><strong>e-Education:</strong> Virtual lessons and distance courses, e.g., Google Classroom, Zoom, and Google Meet.</p>
+          </div>
+        `
+      }
+    ];
+
+    function setupMockFirebaseEngine() {
+      // Mock Firestore and Auth SDK services
+      auth = {
+        currentUser: null,
+        signInWithEmailAndPassword: (email, password) => {
+          if (email === "admin@ekataschool.edu.np" && password === "admin123") {
+            auth.currentUser = { uid: "admin_super", email: email };
+            const adminProfile = { nickname: "System Administrator", avatar: "🛡️", highScore: 0, admin: true };
+            const profilesDb = getLocalStore("mock_users_profile_data", {});
+            profilesDb["admin_super"] = adminProfile;
+            setLocalStore("mock_users_profile_data", profilesDb);
+            return Promise.resolve({ user: auth.currentUser });
+          }
+          return Promise.reject(new Error("Invalid administrative authorization key combinations."));
+        },
+        onAuthStateChanged: (callback) => {
+          setTimeout(() => {
+            const profilesDb = getLocalStore("mock_users_profile_data", {});
+            // Check if there is an active session
+            const currentUid = localStorage.getItem("mock_current_uid");
+            if (currentUid && profilesDb[currentUid]) {
+              auth.currentUser = { uid: currentUid, email: currentUid === "admin_super" ? "admin@ekataschool.edu.np" : "student@ekataschool.edu.np" };
+              callback(auth.currentUser);
+            } else {
+              callback(null);
+            }
+          }, 100);
+        },
+        signOut: () => {
+          localStorage.removeItem("mock_current_uid");
+          auth.currentUser = null;
+          return Promise.resolve();
+        }
+      };
+
+      db = {
+        collection: (collectionName) => {
+          return {
+            doc: (docId) => ({
+              set: (dataObj) => {
+                if (collectionName === "chapters") {
+                  let chapters = getLocalStore("mock_syllabus_chapters", []);
+                  const existingIdx = chapters.findIndex(ch => ch.id === docId);
+                  if (existingIdx > -1) {
+                    chapters[existingIdx] = Object.assign({}, chapters[existingIdx], dataObj);
+                  } else {
+                    chapters.push(Object.assign({ id: docId }, dataObj));
+                  }
+                  setLocalStore("mock_syllabus_chapters", chapters);
+                }
+                return Promise.resolve();
+              },
+              delete: () => {
+                if (collectionName === "chapters") {
+                  let chapters = getLocalStore("mock_syllabus_chapters", []);
+                  chapters = chapters.filter(ch => ch.id !== docId);
+                  setLocalStore("mock_syllabus_chapters", chapters);
+                } else if (collectionName === "leaderboard") {
+                  let leaderboard = getLocalStore("mock_leaderboard", []);
+                  leaderboard = leaderboard.filter(item => item.id !== docId && item.uid !== docId);
+                  setLocalStore("mock_leaderboard", leaderboard);
+                }
+                return Promise.resolve();
+              },
+              get: () => {
+                if (collectionName === "users") {
+                  const usersDb = getLocalStore("mock_users_profile_data", {});
+                  const data = usersDb[docId] || null;
+                  return Promise.resolve({ exists: !!data, data: () => data });
+                }
+                return Promise.resolve({ exists: false, data: () => null });
+              }
+            }),
+            get: () => {
+              if (collectionName === "chapters") {
+                const chapters = getLocalStore("mock_syllabus_chapters", []);
+                return Promise.resolve({
+                  forEach: (cb) => {
+                    chapters.forEach(ch => cb({ id: ch.id, data: () => ch }));
+                  }
+                });
+              } else if (collectionName === "leaderboard") {
+                const leaderboard = getLocalStore("mock_leaderboard", []);
+                return Promise.resolve({
+                  forEach: (cb) => {
+                    leaderboard.forEach(item => cb({ id: item.id || item.uid, data: () => item }));
+                  }
+                });
+              }
+              return Promise.resolve({ forEach: () => {} });
+            }
+          };
+        }
+      };
+    }
+
+    // Direct Firestore / Auth setup
+    if (isMockMode) {
+      appendSystemTraceLog("SANDBOX", "Sandbox offline mode active.");
+      setupMockFirebaseEngine();
+    } else {
+      try {
+        firebaseApp = firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebaseApp.firestore("ai-studio-ekatapythonlabpo-8f5aa0b6-6ed5-4f63-8f5b-14efc3a8c828");
+        appendSystemTraceLog("FIREBASE", "Connected to Firestore.");
+      } catch (err) {
+        isMockMode = true;
+        appendSystemTraceLog("FALLBACK", "Firebase failed. Falling back to Sandbox Mode.");
+        setupMockFirebaseEngine();
+      }
+    }
+
+    // Update Mode Visuals
+    const txtAdminSystemMode = document.getElementById("txtAdminSystemMode");
+    const btnToggleSandboxOnLogin = document.getElementById("btnToggleSandboxOnLogin");
+    if (isMockMode) {
+      txtAdminSystemMode.textContent = "System: Sandbox Mode";
+      txtAdminSystemMode.className = "status-pill sandbox";
+      if (btnToggleSandboxOnLogin) {
+        btnToggleSandboxOnLogin.textContent = "🔌 Use Live Firebase";
+      }
+    } else {
+      txtAdminSystemMode.textContent = "System: Live Firebase";
+      txtAdminSystemMode.className = "status-pill";
+      if (btnToggleSandboxOnLogin) {
+        btnToggleSandboxOnLogin.textContent = "🔌 Force Local Sandbox";
+      }
+    }
+
+    if (btnToggleSandboxOnLogin) {
+      btnToggleSandboxOnLogin.addEventListener("click", () => {
+        if (isMockMode) {
+          localStorage.removeItem("force_mock_mode");
+          createToastNotification("Switching to Live Firebase... Reloading.");
+        } else {
+          localStorage.setItem("force_mock_mode", "true");
+          createToastNotification("Forcing Local Sandbox (Mock)... Reloading.");
+        }
+        setTimeout(() => window.location.reload(), 1000);
+      });
+    }
+
+    // AUTH ACTION CONTROLLERS
+    document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+
+      appendSystemTraceLog("CLEARANCE_REQ", `Authenticating credentials: ${email}`);
+
+      auth.signInWithEmailAndPassword(email, password)
+        .then((cred) => {
+          if (isMockMode) {
+            localStorage.setItem("mock_current_uid", "admin_super");
+            handleClearanceSuccess({ uid: "admin_super", email: email });
+          } else {
+            // Verify Firestore Profile Admin Clearance
+            db.collection("users").doc(cred.user.uid).get().then(doc => {
+              if (doc.exists() && doc.data().admin === true) {
+                handleClearanceSuccess(cred.user);
+              } else {
+                appendSystemTraceLog("ACCESS_DENIED", `Profile UID: ${cred.user.uid} lacks administrator clearance.`);
+                createToastNotification("❌ Access Denied: You do not have admin permissions.");
+                auth.signOut();
+              }
+            });
+          }
+        })
+        .catch(err => {
+          appendSystemTraceLog("AUTH_ERR", err.message);
+          createToastNotification("❌ Authentication failed: " + err.message);
+        });
+    });
+
+    function handleClearanceSuccess(user) {
+      createToastNotification("🔓 Admin authorization granted. Loading master records.");
+      appendSystemTraceLog("ACCESS_GRANTED", `Administrator token successfully verified for UID: ${user.uid}`);
+      document.getElementById("adminAuthOverlay").style.display = "none";
+      loadAdminDashboardOperationalStates();
+    }
+
+    function loadAdminDashboardOperationalStates() {
+      loadChaptersToSelectorAndList();
+      loadLeaderboardAdminList();
+    }
+
+    function loadChaptersToSelectorAndList() {
+      const select = document.getElementById("adminChapterSelect");
+      if (!select) return;
+
+      if (isMockMode) {
+        let list = getLocalStore("mock_syllabus_chapters", []);
+        if (list.length === 0) {
+          list = [...DEFAULT_BOOK_SYLLABUS];
+          setLocalStore("mock_syllabus_chapters", list);
+        }
+        populateChapterControlStates(list);
+      } else {
+        db.collection("chapters").get().then((snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push(doc.data());
+          });
+          if (list.length === 0) {
+            // Seed defaults first
+            const promises = DEFAULT_BOOK_SYLLABUS.map((ch, idx) => {
+              const withOrder = Object.assign({ order: idx }, ch);
+              return db.collection("chapters").doc(ch.id).set(withOrder);
+            });
+            Promise.all(promises).then(() => {
+              loadChaptersToSelectorAndList();
+            });
+          } else {
+            list.sort((a, b) => (a.order || 0) - (b.order || 0));
+            populateChapterControlStates(list);
+          }
+        }).catch(err => {
+          appendSystemTraceLog("LOAD_ERR", "Failed retrieving chapters: " + err.message);
+        });
+      }
+    }
+
+    function populateChapterControlStates(list) {
+      const select = document.getElementById("adminChapterSelect");
+      select.innerHTML = `<option value="">-- Choose Chapter to Purge --</option>` +
+        list.map(ch => `<option value="${ch.id}">${ch.title}</option>`).join("");
+    }
+
+    function loadLeaderboardAdminList() {
+      const listContainer = document.getElementById("adminLeaderboardList");
+      if (!listContainer) return;
+
+      if (isMockMode) {
+        const list = getLocalStore("mock_leaderboard", []);
+        renderLeaderboardAdminPanel(list);
+      } else {
+        db.collection("leaderboard").get().then((snapshot) => {
+          const list = [];
+          snapshot.forEach(doc => {
+            list.push(Object.assign({ id: doc.id }, doc.data()));
+          });
+          list.sort((a,b) => (b.highScore || 0) - (a.highScore || 0));
+          renderLeaderboardAdminPanel(list);
+        }).catch(err => {
+          appendSystemTraceLog("DATABASE_ERR", "Failed load leaderboard: " + err.message);
+        });
+      }
+    }
+
+    function renderLeaderboardAdminPanel(list) {
+      const listContainer = document.getElementById("adminLeaderboardList");
+      if (list.length === 0) {
+        listContainer.innerHTML = `<div style="text-align: center; color: var(--ink-soft); font-size: 13px; padding: 20px;">No students have registered scores yet.</div>`;
+        return;
+      }
+
+      listContainer.innerHTML = list.map((item, idx) => {
+        return `
+          <div class="lead-row">
+            <div class="lead-info">
+              <span style="font-weight:700; color:var(--ink-soft); width:20px;">#${idx + 1}</span>
+              <span>${item.avatar || '🎓'}</span>
+              <strong style="color:var(--ink);">${item.nickname || 'Student'}</strong>
+              <span style="font-size:11px; color:var(--ink-soft); font-family:var(--mono);">(${item.email || 'Anonymous'})</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px;">
+              <span class="lead-score">${item.highScore || 0} credits</span>
+              <div class="lead-actions">
+                <button onclick="deleteSingleScoreNode('${item.id || item.uid}')">Remove</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.deleteSingleScoreNode = function(recordId) {
+      if (!confirm("Are you sure you want to delete this student score?")) return;
+      appendSystemTraceLog("ADMIN_ACTION", `Deleting single score record: ${recordId}`);
+      db.collection("leaderboard").doc(recordId).delete()
+        .then(() => {
+          createToastNotification("Score deleted successfully.");
+          loadLeaderboardAdminList();
+        })
+        .catch(err => {
+          createToastNotification("Delete failed: " + err.message);
+        });
+    };
+
+    // PROCESS FORM ACTIONS
+    document.getElementById("formAdminAddChapter").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("adminChapterId").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const title = document.getElementById("adminChapterTitle").value.trim();
+      const short = document.getElementById("adminChapterShort").value.trim();
+      const body = document.getElementById("adminChapterBody").value.trim();
+
+      if (!id || !title || !short || !body) {
+        createToastNotification("⚠️ Please fill out all module properties.");
+        return;
+      }
+
+      appendSystemTraceLog("ADMIN_ACTION", `Publishing custom syllabus chapter: ${id}`);
+      
+      const chapterData = { id, title, short, body, order: 99 };
+
+      db.collection("chapters").doc(id).set(chapterData)
+        .then(() => {
+          createToastNotification(`Successfully created chapter: ${id}`);
+          document.getElementById("formAdminAddChapter").reset();
+          loadChaptersToSelectorAndList();
+        })
+        .catch(err => {
+          appendSystemTraceLog("DATABASE_ERR", err.message);
+          createToastNotification("❌ Failed to add chapter: " + err.message);
+        });
+    });
+
+    document.getElementById("btnAdminDeleteChapter").addEventListener("click", () => {
+      const select = document.getElementById("adminChapterSelect");
+      const targetId = select ? select.value : "";
+      if (!targetId) {
+        createToastNotification("⚠️ Select a valid chapter to purge.");
+        return;
+      }
+
+      if (!confirm(`Are you absolutely sure you want to permanently delete chapter: ${targetId}?`)) {
+        return;
+      }
+
+      appendSystemTraceLog("ADMIN_ACTION", `Purging chapter: ${targetId}`);
+      db.collection("chapters").doc(targetId).delete()
+        .then(() => {
+          createToastNotification(`Successfully removed chapter: ${targetId}`);
+          loadChaptersToSelectorAndList();
+        })
+        .catch(err => {
+          appendSystemTraceLog("DATABASE_ERR", err.message);
+          createToastNotification("❌ Deletion failed: " + err.message);
+        });
+    });
+
+    document.getElementById("btnRestoreDefaults").addEventListener("click", () => {
+      if (!confirm("Are you sure you want to overwrite all chapters with the original default book syllabus?")) {
+        return;
+      }
+
+      appendSystemTraceLog("ADMIN_ACTION", "Overwriting syllabus store with original textbook chapters.");
+      if (isMockMode) {
+        setLocalStore("mock_syllabus_chapters", [...DEFAULT_BOOK_SYLLABUS]);
+        loadChaptersToSelectorAndList();
+        createToastNotification("Textbook chapters re-seeded successfully.");
+      } else {
+        const promises = DEFAULT_BOOK_SYLLABUS.map((ch, idx) => {
+          const withOrder = Object.assign({ order: idx }, ch);
+          return db.collection("chapters").doc(ch.id).set(withOrder);
+        });
+        Promise.all(promises).then(() => {
+          createToastNotification("Textbook chapters successfully re-seeded into Firestore.");
+          loadChaptersToSelectorAndList();
+        }).catch(err => {
+          createToastNotification("Failed to restore default chapters: " + err.message);
+        });
+      }
+    });
+
+    document.getElementById("btnAdminResetLeaderboard").addEventListener("click", () => {
+      if (!confirm("🚨 DANGER: Are you sure you want to clear ALL global student scores on the leaderboard? This action cannot be undone.")) {
+        return;
+      }
+
+      appendSystemTraceLog("ADMIN_ACTION", "Resetting all leaderboard records.");
+      if (isMockMode) {
+        setLocalStore("mock_leaderboard", []);
+        loadLeaderboardAdminList();
+        createToastNotification("Leaderboard purged successfully (Mock Mode).");
+      } else {
+        db.collection("leaderboard").get().then((snapshot) => {
+          const promises = [];
+          snapshot.forEach((doc) => {
+            promises.push(db.collection("leaderboard").doc(doc.id).delete());
+          });
+          return Promise.all(promises);
+        }).then(() => {
+          createToastNotification("Syllabus leaderboard successfully purged.");
+          loadLeaderboardAdminList();
+        }).catch(err => {
+          appendSystemTraceLog("DATABASE_ERR", err.message);
+          createToastNotification("❌ Leaderboard purge failed: " + err.message);
+        });
+      }
+    });
+
+    document.getElementById("btnExitAdmin").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    // Check existing auth state
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        if (isMockMode) {
+          handleClearanceSuccess(user);
+        } else {
+          db.collection("users").doc(user.uid).get().then(doc => {
+            if (doc.exists() && doc.data().admin === true) {
+              handleClearanceSuccess(user);
+            } else {
+              document.getElementById("adminAuthOverlay").style.display = "flex";
+            }
+          });
+        }
+      } else {
+        document.getElementById("adminAuthOverlay").style.display = "flex";
+      }
+    });
+  </script>
+</body>
+</html>
