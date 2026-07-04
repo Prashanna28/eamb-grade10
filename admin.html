@@ -489,140 +489,505 @@
       localStorage.setItem(key, JSON.stringify(value));
     }
 
+    const OLD_CHAPTER_IDS = ["unit1_networking", "unit2_dbms", "unit3_multimedia", "unit4_python", "unit5_aitech", "unit1_network"];
+
     const DEFAULT_BOOK_SYLLABUS = [
       {
-        id: "unit1_network",
-        title: "Unit 1 — Computer Network and Communication",
-        short: "Guided & Unguided Media, topologies, network devices (CAT6, Router, Switch), IPv4 vs IPv6, and Internet vs Intranet.",
+        id: "ch1_1_telecommunication",
+        title: "Lesson 1.1 — Concept of Telecommunication",
+        short: "Core components (sender, receiver, medium, protocol, message), and communication modes (Simplex, Half Duplex, Full Duplex). (Period: 3 days)",
         body: `
           <div class="lesson-section">
-            <h4>📡 Guided & Unguided Transmission Media</h4>
-            <p><strong>Guided Media</strong> uses physical conductors (wired) such as <strong>CAT6 cables</strong> (capable of 1 Gbps up to 100 meters) and <strong>Optical Fiber Cables</strong> (sending light pulses at near light speed, over 200,000 km/s). Optical connectors include Straight Tip (ST), SC, and SMA.</p>
-            <p><strong>Unguided Media</strong> sends wireless signals through the air. Examples: <strong>Wi-Fi</strong> (operating on 2.4 GHz and 5 GHz frequency bands), <strong>Bluetooth</strong> (using Frequency Hopping Spread Spectrum - FHSS), and <strong>RFID</strong> (utilizing active or passive tags scanned by electromagnetic reader fields).</p>
+            <h4>📡 Basics of Telecommunication</h4>
+            <p>Telecommunication is the exchange of information over significant distances using electronic or electromagnetic means. Every data communication system requires five core components:</p>
+            <ul>
+              <li><strong>Sender (Source):</strong> The device that creates and sends the message (e.g., computer, smartphone).</li>
+              <li><strong>Receiver (Destination):</strong> The device that receives the message (e.g., printer, computer terminal).</li>
+              <li><strong>Medium (Channel):</strong> The physical path through which data travels (e.g., optical fiber, radio waves).</li>
+              <li><strong>Protocol:</strong> The set of rules governing data transmission (e.g., TCP/IP, HTTP).</li>
+              <li><strong>Message:</strong> The actual data or information being transmitted (text, image, audio, video).</li>
+            </ul>
             
-            <h4>⚙️ Network Architectures & Topologies</h4>
-            <p><strong>Star Topology:</strong> Most common network layout; connects all workstations to a central hub or switch device.</p>
-            <p><strong>Bus Topology:</strong> Uses a single central cable segment with terminators at both starting and ending points.</p>
-            <p><strong>Ring Topology:</strong> Forms a closed loop transferring data sequentially between workstations.</p>
-            
-            <h4>📊 Protocol Collections & IP Addressing</h4>
-            <p>Network commands for troubleshooting include <code>ping</code>, <code>ipconfig</code>, and <code>tracert</code>. Protocols define exchange rules: <strong>DHCP</strong> allocates dynamic IP addresses, <strong>SMTP</strong> serves emails, and <strong>FTP</strong> delivers files.</p>
-            <div class="type-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
-              <div class="type-chip" style="background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
-                <strong>IPv4 Protocol</strong>
-                <p>• 32-bit address length<br>• Dotted-decimal notation<br>• Header: 20-60 bytes</p>
+            <h4>⚙️ Modes of Communication</h4>
+            <div class="type-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 15px 0;">
+              <div class="type-chip">
+                <strong>Simplex Mode:</strong>
+                <p>One-way communication. Data can travel only in a single direction (e.g., Television broadcasting, keyboard input).</p>
               </div>
-              <div class="type-chip" style="background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;">
-                <strong>IPv6 Protocol</strong>
-                <p>• 128-bit address length<br>• Hexadecimal notation<br>• Built-in encryption/auth</p>
+              <div class="type-chip">
+                <strong>Half-Duplex Mode:</strong>
+                <p>Two-way communication, but only one side can speak at a time (e.g., Walkie-talkies, legacy hubs).</p>
+              </div>
+              <div class="type-chip">
+                <strong>Full-Duplex Mode:</strong>
+                <p>Simultaneous two-way communication. Both sides can send and receive at the same time (e.g., Mobile phones, switches).</p>
               </div>
             </div>
           </div>
         `
       },
       {
-        id: "unit2_dbms",
-        title: "Unit 2 — Database Management System (DBMS)",
-        short: "Structured tables, fields and rows, relationships (1:1, 1:M, M:N), constraints, and detailed DDL / DML SQL commands.",
+        id: "ch1_2_comm_media",
+        title: "Lesson 1.2 — Communication Media",
+        short: "Wired guided media (CAT6, Optical Fiber) vs Wireless unguided media (Wi-Fi, Bluetooth, Satellite, RFID). (Period: 3 days)",
         body: `
           <div class="lesson-section">
-            <h4>📊 Database Structures & Key Constraints</h4>
-            <p>A database is a systematic way of organizing data into relational tables with defined schemas (rows/records and columns/fields).</p>
-            <p><strong>Primary Key:</strong> Uniquely identifies each row, cannot accept duplicate or NULL entries.</p>
-            <p><strong>Foreign Key:</strong> References the primary key of another table to create relational links.</p>
-            <p><strong>Composite Key:</strong> Combines two or more columns to create unique row identifiers.</p>
-            
-            <h4>⚙️ SQL Commands Breakdown</h4>
-            <p>Structured Query Language (SQL) is categorized into sub-languages:</p>
+            <h4>🔌 Guided (Wired) Transmission Media</h4>
+            <p>Guided media channels data through physical paths. The main standard cabling options include:</p>
             <ul>
-              <li><strong>Data Definition Language (DDL):</strong> Defines structural assets (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>RENAME</code>).</li>
-              <li><strong>Data Manipulation Language (DML):</strong> Works with row contents (<code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>).</li>
+              <li><strong>Twisted Pair Cable (CAT6):</strong> Supports speeds up to 10 Gbps for short runs (under 55m) and 1 Gbps up to 100m. Ideal for local networks.</li>
+              <li><strong>Coaxial Cable:</strong> Used mainly for cable television networks; uses central copper wire with braided shielding to block noise.</li>
+              <li><strong>Optical Fiber Cable:</strong> Transmits light pulses via glass or plastic fiber cores. Offers massive bandwidth, zero electrical noise, and high speed (over 200,000 km/s).</li>
             </ul>
             
-            <h4>🔍 SQL Query Example</h4>
-            <pre class="code-block" style="background:#1e293b; color:#fff; padding:12px; border-radius:6px; font-family:var(--mono); font-size:12.5px; overflow-x:auto;">
--- Add a new student record
-INSERT INTO students (ID, Name, Class) VALUES (101, "Binay Adhikari", 10);
-
--- Filter with wildcard LIKE
-SELECT Name, Class FROM students WHERE Name LIKE "A%";</pre>
+            <h4>📡 Unguided (Wireless) Transmission Media</h4>
+            <p>Unguided media sends electromagnetic signals through the air or vacuum without physical lines:</p>
+            <ul>
+              <li><strong>Wi-Fi:</strong> Wireless networking technology operating on 2.4 GHz and 5 GHz frequency bands.</li>
+              <li><strong>Bluetooth:</strong> Short-range technology using Frequency Hopping Spread Spectrum (FHSS) to avoid signal interference.</li>
+              <li><strong>Satellite communication:</strong> Relay systems in active service since 1965 to broadcast data across large distances.</li>
+              <li><strong>RFID:</strong> Radio Frequency Identification. Uses active (battery-powered) or passive (reader-powered) tags.</li>
+            </ul>
+            <div class="warn-box">
+              💡 <strong>Bandwidth vs Throughput:</strong> Bandwidth is the maximum theoretical capacity of a channel (e.g. 100 Mbps), whereas Throughput is the actual volume of data successfully transmitted in a given time (e.g. 74 Mbps).
+            </div>
           </div>
         `
       },
       {
-        id: "unit3_multimedia",
-        title: "Unit 3 — Interactive Multimedia Technologies",
-        short: "Raster vs Vector graphics, audio waveforms (WAV/MP3), video resolution (SD/HD/FHD), and editing in Pixlr and CapCut.",
+        id: "ch1_3_connectors",
+        title: "Lesson 1.3 — Connector",
+        short: "Wired connectors (RJ-45, RJ-11, BNC), optical fiber connectors (ST, SC, SMA), and device interfaces (USB, HDMI, VGA). (Period: 2 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🔌 Hardware Network Connectors</h4>
+            <p>Connectors terminate transmission media, linking them to computers or devices:</p>
+            <ul>
+              <li><strong>RJ-45 (Registered Jack 45):</strong> Has exactly 8 pins; used to connect Ethernet twisted pair network cables.</li>
+              <li><strong>RJ-11 (Registered Jack 11):</strong> Has 4 or 6 pins; standard connector for traditional telephone lines and dial-up modems.</li>
+              <li><strong>BNC (Bayonet Neill-Concelman):</strong> Coaxial connector with a twist-lock bayonet ring, used for high-frequency coaxial cables.</li>
+            </ul>
+
+            <h4>✨ Fiber Optic Adaptors</h4>
+            <p>Common optical fiber connectors are designed to hold glass fibers securely for light transmission:</p>
+            <div class="type-grid">
+              <div class="type-chip"><strong>Straight Tip (ST)</strong><p>Uses a bayonet twist-lock barrel connector.</p></div>
+              <div class="type-chip"><strong>Subscriber Connector (SC)</strong><p>Uses a push-pull latching mechanism.</p></div>
+              <div class="type-chip"><strong>SMA Connector</strong><p>Screw-threaded design for high safety environments.</p></div>
+            </div>
+
+            <h4>🖥️ Device Ports and Interfaces</h4>
+            <ul>
+              <li><strong>USB (Universal Serial Bus):</strong> Common port supporting plug-and-play connections (USB-A, USB-B, and reversible USB-C).</li>
+              <li><strong>HDMI (High-Definition Multimedia Interface):</strong> Delivers uncompressed digital video and multi-channel audio signals.</li>
+              <li><strong>VGA (Video Graphics Array):</strong> Legacy 15-pin analog video connection, now mostly replaced by digital ports.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: "ch2_1_intro_database",
+        title: "Lesson 2.1 — Introduction to Database",
+        short: "Concept of database, Database Management System (DBMS), and Relational DBMS (RDBMS) advantages. (Period: 3 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🗄️ Database & DBMS Concepts</h4>
+            <p>A <strong>Database</strong> is an organized, logical collection of related data. A <strong>Database Management System (DBMS)</strong> is the software utility that lets users define, create, update, and search database records.</p>
+            
+            <h4>⚖️ Advantages of Using a DBMS</h4>
+            <p>A DBMS resolves many issues found in legacy paper and manual file cabinet systems:</p>
+            <ul>
+              <li><strong>Redundancy Reduction:</strong> Eliminates duplicate copies of the same data, saving storage space.</li>
+              <li><strong>Data Integrity:</strong> Ensures accurate, high-quality entries through constraints and rules.</li>
+              <li><strong>Security Measures:</strong> Controls data access with login roles and encryption policies.</li>
+              <li><strong>Data Sharing:</strong> Allows multiple authorized users to query records at the same time.</li>
+            </ul>
+            
+            <h4>🧬 Relational Database Management System (RDBMS)</h4>
+            <p>An RDBMS organizes databases into multiple spreadsheets (called <strong>Tables</strong> or Relations) that are linked by matching common fields. Relational databases are queried using structured languages like SQL.</p>
+          </div>
+        `
+      },
+      {
+        id: "ch2_2_data_info_dbms",
+        title: "Lesson 2.2 — Data, Information, Database, DBMS",
+        short: "Data vs Information, structural components (Tables, Fields, Records), and relational keys (Primary, Foreign, Composite). (Period: 3 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>📊 Data vs Information</h4>
+            <p>Understanding the transition from raw inputs to meaningful knowledge:</p>
+            <div class="warn-box" style="background: rgba(79, 70, 229, 0.08); color: var(--ink); border-left-color: var(--indigo);">
+              <ul style="margin-left: 20px; list-style-type: square; font-size: 13.5px;">
+                <li><strong>Data:</strong> Unorganized, raw facts, and inputs (e.g., student name "Sunil", score "94").</li>
+                <li><strong>Information:</strong> Structured, processed data that has meaning (e.g., "Sunil scored 94% in Computer Science and ranked 1st in class").</li>
+              </ul>
+            </div>
+
+            <h4>⚙️ Database Structural Components</h4>
+            <ul>
+              <li><strong>Table (Relation):</strong> The main two-dimensional grid of fields and records.</li>
+              <li><strong>Field (Attribute / Column):</strong> The vertical column containing a specific category of information.</li>
+              <li><strong>Record (Tuple / Row):</strong> The horizontal row representing one single complete entity entry.</li>
+            </ul>
+
+            <h4>🔑 Database Relational Keys</h4>
+            <div class="type-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 15px 0;">
+              <div class="type-chip"><code>PRIMARY KEY</code><p>A field that uniquely identifies each record. Cannot contain duplicate or NULL values.</p></div>
+              <div class="type-chip"><code>FOREIGN KEY</code><p>A field that references a primary key in another table to establish relationships.</p></div>
+              <div class="type-chip"><code>COMPOSITE KEY</code><p>A key formed by combining two or more fields to guarantee row uniqueness.</p></div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "ch2_3_dbms_datatypes",
+        title: "Lesson 2.3 — Data Types Used in DBMS",
+        short: "Database field types, validation properties, and standard SQL queries (DDL and DML sub-languages). (Period: 4 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🗄️ Standard DBMS Data Types</h4>
+            <p>Every field in a database must have a set data type to restrict the values it can hold:</p>
+            <ul>
+              <li><strong>Text:</strong> Alphanumeric characters (up to 255 characters, e.g., names).</li>
+              <li><strong>Memo:</strong> Long text blocks for descriptions and notes.</li>
+              <li><strong>Number:</strong> Numeric data for mathematical calculations.</li>
+              <li><strong>Date/Time:</strong> Dates and times (e.g., birth dates).</li>
+              <li><strong>Currency:</strong> Financial records.</li>
+              <li><strong>AutoNumber:</strong> Automatically generates sequential numbers, ideal for primary keys.</li>
+              <li><strong>Yes/No:</strong> Boolean values (True/False, 1/0).</li>
+            </ul>
+
+            <h4>🛡️ Field Properties and Validation Rules</h4>
+            <p>Field properties define how data is entered and validated:</p>
+            <ul>
+              <li><strong>Field Size:</strong> Sets the maximum characters or numbers allowed.</li>
+              <li><strong>Validation Rule:</strong> An expression that limits input values (e.g., <code>&gt;= 0 AND &lt;= 100</code>).</li>
+              <li><strong>Validation Text:</strong> The error message displayed when a validation rule is broken.</li>
+              <li><strong>Default Value:</strong> The value automatically filled in when a new record is created.</li>
+              <li><strong>Required:</strong> If set to Yes, the field cannot be left blank (NULL).</li>
+            </ul>
+
+            <h4>⚙️ SQL Commands Breakdown</h4>
+            <p>Structured Query Language (SQL) statements are divided into two main sub-languages:</p>
+            <ul>
+              <li><strong>DDL (Data Definition Language):</strong> Defines database structures (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code>, <code>RENAME</code>).</li>
+              <li><strong>DML (Data Manipulation Language):</strong> Manages data values within tables (<code>INSERT</code>, <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>).</li>
+            </ul>
+            <pre class="code-block"><span class="cm">-- Example query filtering records</span>
+<span class="kw">SELECT</span> Name, Computer <span class="kw">FROM</span> students
+<span class="kw">WHERE</span> Class = 10 <span class="kw">AND</span> Computer &gt;= 90;</pre>
+          </div>
+        `
+      },
+      {
+        id: "ch3_1_multimedia_tech",
+        title: "Lesson 3.1 — Concept of Multimedia Technology",
+        short: "Definition of multimedia, advantages, disadvantages, and typical application fields. (Period: 2 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🎨 Concept of Multimedia</h4>
+            <p>Multimedia is the computer-controlled integration of different media types—such as text, graphics, audio, video, and animation—stored, processed, and delivered digitally.</p>
+            
+            <h4>⚙️ Pros & Cons of Multimedia</h4>
+            <ul>
+              <li><strong>Advantages:</strong> Improves learning retention, makes presentations engaging, and is useful for complex visual training.</li>
+              <li><strong>Disadvantages:</strong> Requires faster processors, expensive editing software, large storage space, and significant bandwidth for streaming.</li>
+            </ul>
+
+            <h4>🏢 Common Application Areas</h4>
+            <p>Multimedia technology is widely used across several fields:</p>
+            <ul>
+              <li><strong>e-Education:</strong> Interactive learning tools, simulations, and virtual classrooms.</li>
+              <li><strong>Entertainment:</strong> Dynamic video games, CGI movies, and online streaming services.</li>
+              <li><strong>Business:</strong> Engaging advertisements, product demonstrations, and virtual catalog systems.</li>
+              <li><strong>Training:</strong> Flight simulators and virtual medicine labs for safe skill development.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: "ch3_2_multimedia_components",
+        title: "Lesson 3.2 — Multimedia Components",
+        short: "Graphics (Raster vs Vector), Audio (WAV, MP3), Video resolutions (SD, HD, FHD), and software editors. (Period: 3 days)",
         body: `
           <div class="lesson-section">
             <h4>🎨 Raster vs Vector Graphics</h4>
-            <p><strong>Raster Graphics (Bitmaps):</strong> Composed of grids of pixels (e.g., JPG, PNG with transparency support, and GIF looping animations). Quality degrades when stretched.</p>
-            <p><strong>Vector Graphics:</strong> Defined using mathematical formulas of Bezier curves (e.g., SVG). They scale infinitely without losing sharp quality.</p>
-            
-            <h4>🔊 Sound wave representation</h4>
-            <p>Sound pressure changes over time are visualised using an <strong>Audio Waveform</strong> graph, showing <strong>Amplitude</strong> (loudness/height) and <strong>Wavelength</strong> (pitch/frequency width). Formats include compressed <strong>MP3 / AAC</strong> and uncompressed raw <strong>WAV</strong>.</p>
-            
-            <h4>🎬 Video resolutions & Timeline Editing</h4>
-            <p>Video consists of individual sequential picture frames measured in Frames Per Second (FPS). Standard resolutions:</p>
+            <p>Digital images are classified into two main formats:</p>
             <ul>
-              <li><strong>SD:</strong> 720 x 480 pixels (Standard definition)</li>
-              <li><strong>HD:</strong> 1280 x 720 pixels (High definition)</li>
-              <li><strong>FHD:</strong> 1920 x 1080 pixels (Full high definition)</li>
-            </ul>
-            <p>Textbook covered editors include <strong>Pixlr X</strong> (image layering/cutouts), <strong>Audiomass</strong> (browser wave recording via R key), and <strong>CapCut</strong> (video split cuts and transition layers).</p>
-          </div>
-        `
-      },
-      {
-        id: "unit4_python",
-        title: "Unit 4 — Programming in Python & Libraries",
-        short: "Conditional branches, loop statements, UDF modularity, error try-except handling, and Pandas/Turtle modules.",
-        body: `
-          <div class="lesson-section">
-            <h4>🐍 Core Python Programming</h4>
-            <p>Python is an interpreted, indentation-strict language. IndentationError is triggered if nested blocks are misaligned.</p>
-            
-            <h4>📊 Library collections</h4>
-            <ul>
-              <li><strong>Pandas:</strong> Analysis of structured CSV sheets using DataFrames (e.g., <code>pd.read_csv("employee.csv")</code>, <code>df.to_csv("products.csv", index=False)</code>).</li>
-              <li><strong>Turtle:</strong> Screen vector graphing via drawing pen commands (e.g., <code>forward(distance)</code>, <code>penup()</code>, <code>begin_fill()</code>).</li>
-              <li><strong>Matplotlib:</strong> Low-level graph plotting library (e.g., <code>plt.scatter()</code>, <code>plt.bar()</code>, <code>plt.show()</code>).</li>
-            </ul>
-            
-            <h4>🛠️ Exception Handling System</h4>
-            <pre class="code-block" style="background:#1e293b; color:#fff; padding:12px; border-radius:6px; font-family:var(--mono); font-size:12.5px; overflow-x:auto;">
-try:
-    num = int(input("Enter numerator: "))
-    res = 100 / num
-except ZeroDivisionError:
-    print("Cannot divide by zero!")
-finally:
-    print("Process complete.")</pre>
-          </div>
-        `
-      },
-      {
-        id: "unit5_aitech",
-        title: "Unit 5 — AI and Contemporary Technologies",
-        short: "Supervised vs Unsupervised ML, robotics, generative systems (ChatGPT/Gemini), cloud structures (SaaS/PaaS/IaaS), and e-Education.",
-        body: `
-          <div class="lesson-section">
-            <h4>🤖 AI, Machine Learning & Robotics</h4>
-            <p><strong>Supervised Learning:</strong> Training computers using labeled datasets with known correct answers (e.g., spam detection filters).</p>
-            <p><strong>Unsupervised Learning:</strong> Providing unlabelled raw facts for systems to group patterns or clusters independently.</p>
-            <p><strong>Generative AI:</strong> Creative models (ChatGPT, Gemini, Copilot) generating text, sound vectors, code lines, or images from prompts.</p>
-            
-            <h4>☁️ Cloud Service Models</h4>
-            <ul>
-              <li><strong>SaaS (Software as a Service):</strong> Ready-to-use internet software (e.g., Gmail, Google Docs).</li>
-              <li><strong>PaaS (Platform as a Service):</strong> Coding sandbox environments (e.g., Google App Engine).</li>
-              <li><strong>IaaS (Infrastructure as a Service):</strong> Virtual hardware machines and raw cloud storage (e.g., Google Drive, OneDrive).</li>
+              <li><strong>Raster (Bitmap) Graphics:</strong> Made of grids of colored pixels (e.g., JPG, transparent PNG, animated GIF). Staggered details degrade when stretched or enlarged.</li>
+              <li><strong>Vector Graphics:</strong> Created using mathematical formulas of paths and points (e.g., SVG, EPS). Scales infinitely without losing crisp detail.</li>
             </ul>
 
-            <h4>🏫 Contemporary e-Services</h4>
-            <p><strong>e-Commerce:</strong> Digital trading, e.g., Daraz in Nepal. Challenges involve credit fraud risks and item mismatches.</p>
-            <p><strong>e-Governance:</strong> Online administrative portals, e.g., online driving license and passport requests in Nepal.</p>
-            <p><strong>e-Education:</strong> Virtual lessons and distance courses, e.g., Google Classroom, Zoom, and Google Meet.</p>
+            <h4>🔊 Sound Properties & Video Standards</h4>
+            <p>Audio waveforms represent sound by plotting <strong>Amplitude</strong> (loudness) and <strong>Wavelength</strong> (pitch). File types include compressed <strong>MP3 / AAC</strong> (smaller size) and lossless <strong>WAV</strong> (raw audio).</p>
+            <p>Video is a sequence of rapid image frames measured in Frames Per Second (FPS). Standard resolutions include:</p>
+            <ul>
+              <li><strong>SD (Standard Definition):</strong> 720 x 480 pixels</li>
+              <li><strong>HD (High Definition):</strong> 1280 x 720 pixels</li>
+              <li><strong>FHD (Full High Definition):</strong> 1920 x 1080 pixels</li>
+            </ul>
+            <p>Recommended software tools in the CDC syllabus include <strong>Pixlr X</strong> for layered image edits, <strong>Audiomass</strong> for sound waveform editing (press <code>R</code> to record audio), and <strong>CapCut</strong> for multi-track video timeline editing.</p>
+          </div>
+        `
+      },
+      {
+        id: "ch4_1_python_revision",
+        title: "Lesson 4.1 — Revision of Python Programming",
+        short: "Variables, basic data types, arithmetic/logical operators, indentation rules, if-else branches, and loops. (Period: 2 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🐍 Python Fundamentals</h4>
+            <p>Python is an interpreted, high-level programming language known for its readable code syntax. Python uses strict indentation rules instead of curly braces. Misaligned indentations trigger an <code>IndentationError</code>.</p>
+            
+            <h4>📊 Variable Types and Operators</h4>
+            <p>Basic built-in data types include integers (<code>int</code>), floating-point numbers (<code>float</code>), strings (<code>str</code>), and booleans (<code>bool</code>).</p>
+            <p>Operators are categorized into:</p>
+            <ul>
+              <li><strong>Arithmetic:</strong> addition (<code>+</code>), division (<code>/</code>), modulus (<code>%</code>), floor division (<code>//</code>), exponentiation (<code>**</code>).</li>
+              <li><strong>Comparison:</strong> equal to (<code>==</code>), not equal to (<code>!=</code>), greater than (<code>&gt;</code>).</li>
+              <li><strong>Logical:</strong> <code>and</code>, <code>or</code>, <code>not</code>.</li>
+            </ul>
+
+            <h4>⚙️ Control Flow Structures</h4>
+            <p>Control flow determines the order in which statements are run:</p>
+            <pre class="code-block"><span class="cm"># Conditional Branching Example</span>
+age = 16
+<span class="kw">if</span> age &gt;= 18:
+    <span class="fn">print</span>(<span class="st">"Eligible to vote"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Minor"</span>)
+
+<span class="cm"># For Loop Iteration Example</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(1, 4):
+    <span class="fn">print</span>(<span class="st">"Step:"</span>, i)</pre>
+          </div>
+        `
+      },
+      {
+        id: "ch4_2_user_defined_functions",
+        title: "Lesson 4.2 — User-Defined Functions",
+        short: "Modular programming, built-in vs User-Defined Functions, def syntax, parameters, and variable scopes. (Period: 2 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🧩 Concept of Modular Programming</h4>
+            <p>Modular programming splits a large program into smaller, self-contained sub-units called <strong>Functions</strong>. This makes code easier to read, debug, and reuse.</p>
+            
+            <h4>⚙️ Built-in vs User-Defined Functions (UDF)</h4>
+            <ul>
+              <li><strong>Built-in Functions:</strong> Functions provided by Python (e.g., <code>print()</code>, <code>len()</code>, <code>input()</code>).</li>
+              <li><strong>User-Defined Functions:</strong> Custom functions created by the programmer using the <code>def</code> keyword.</li>
+            </ul>
+
+            <h4>🛡️ Declaring and Running Functions</h4>
+            <p>Functions accept inputs (called <strong>Parameters</strong>) and return values using the <code>return</code> statement:</p>
+            <pre class="code-block"><span class="cm"># Function definition with a default argument</span>
+<span class="kw">def</span> <span class="fn">calculate_area</span>(length, width=10):
+    area = length * width
+    <span class="kw">return</span> area
+
+<span class="cm"># Function execution</span>
+result = <span class="fn">calculate_area</span>(5)
+<span class="fn">print</span>(<span class="st">"Area is:"</span>, result)  <span class="cm"># Output: 50</span></pre>
+            
+            <p><strong>Variable Scope:</strong> Variables declared inside a function are <strong>Local</strong> to that function and cannot be accessed outside of it. Variables declared outside functions are <strong>Global</strong>.</p>
+          </div>
+        `
+      },
+      {
+        id: "ch4_3_python_libraries",
+        title: "Lesson 4.3 — Library and Package in Python",
+        short: "Python module hierarchy, namespace import syntax, standard libraries vs third-party packages. (Period: 3 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>📦 Modules, Packages, and Libraries</h4>
+            <p>Understanding Python's code organization hierarchy:</p>
+            <ul>
+              <li><strong>Module:</strong> A single file containing Python code with a <code>.py</code> extension.</li>
+              <li><strong>Package:</strong> A folder containing multiple Python modules and an <code>__init__.py</code> initialization file.</li>
+              <li><strong>Library:</strong> A collection of related packages that provide a broad set of features.</li>
+            </ul>
+            
+            <h4>⚙️ Import Syntax Guidelines</h4>
+            <p>You can import modules in Python using these standard approaches:</p>
+            <pre class="code-block"><span class="cm"># Import the entire module namespace</span>
+<span class="kw">import</span> math
+<span class="fn">print</span>(math.sqrt(16))
+
+<span class="cm"># Import only a specific function</span>
+<span class="kw">from</span> random <span class="kw">import</span> randint
+<span class="fn">print</span>(randint(1, 10))</pre>
+
+            <h4>🛡️ Standard vs Third-Party Packages</h4>
+            <p><strong>Standard Libraries</strong> come pre-installed with Python (e.g., <code>math</code>, <code>sys</code>, <code>json</code>). <strong>Third-Party Packages</strong> are developed by the community and must be installed using package managers like <code>pip</code> (e.g., <code>pip install pandas</code>).</p>
+          </div>
+        `
+      },
+      {
+        id: "ch4_3_1_standard_libraries",
+        title: "Lesson 4.3.1 — Importing and Use of Standard Libraries",
+        short: "Practical implementation of standard modules: math, random, and statistics. (Period: 3 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🧮 Practical Standard Libraries</h4>
+            <p>Python includes built-in standard modules to perform mathematical, statistical, and random operations without external downloads:</p>
+            
+            <h4>1. The <code>math</code> Module</h4>
+            <p>Used for scientific and trigonometric calculations:</p>
+            <ul>
+              <li><code>math.sqrt(x)</code>: Returns the square root of x.</li>
+              <li><code>math.pow(x, y)</code>: Returns x raised to the power of y.</li>
+              <li><code>math.ceil(x)</code>: Rounds x up to the nearest integer.</li>
+            </ul>
+
+            <h4>2. The <code>random</code> Module</h4>
+            <p>Used to generate random numbers or pick items from collections:</p>
+            <ul>
+              <li><code>random.randint(a, b)</code>: Returns a random integer between a and b (inclusive).</li>
+              <li><code>random.choice(sequence)</code>: Picks a random element from a list or tuple.</li>
+            </ul>
+
+            <h4>3. The <code>statistics</code> Module</h4>
+            <p>Provides basic statistical functions:</p>
+            <ul>
+              <li><code>statistics.mean(data)</code>: Calculates the arithmetic average.</li>
+              <li><code>statistics.median(data)</code>: Finds the middle value in a dataset.</li>
+              <li><code>statistics.mode(data)</code>: Finds the most common value.</li>
+            </ul>
+            <pre class="code-block"><span class="kw">import</span> statistics
+scores = [85, 90, 95, 90]
+<span class="fn">print</span>(<span class="st">"Average:"</span>, statistics.mean(scores)) # 90</pre>
+          </div>
+        `
+      },
+      {
+        id: "ch4_3_2_library_intro",
+        title: "Lesson 4.3.2 — Introduction to Libraries",
+        short: "Introductory overview of the Turtle, Pandas, and Matplotlib libraries. (Period: 2 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>📊 Key External Libraries</h4>
+            <p>An introduction to three key libraries used for visualization, data analysis, and plotting in Python:</p>
+            
+            <h4>1. Turtle Graphics (Drawing Vector Paths)</h4>
+            <p>A built-in module used to introduce programming concepts by drawing shapes on a canvas using a cursor (the "turtle"):</p>
+            <ul>
+              <li><code>forward(distance)</code>: Moves the drawing pen forward.</li>
+              <li><code>left(angle)</code>: Turns the pen counter-clockwise.</li>
+              <li><code>penup()</code> / <code>pendown()</code>: Stops or starts drawing lines when moving.</li>
+            </ul>
+
+            <h4>2. Pandas (Data Analysis)</h4>
+            <p>A library used to analyze structured tabular data using <strong>DataFrames</strong> (similar to tables or spreadsheets):</p>
+            <pre class="code-block"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="cm"># Loading data from a CSV file</span>
+df = pd.read_csv(<span class="st">"scores.csv"</span>)
+<span class="fn">print</span>(df.head())</pre>
+
+            <h4>3. Matplotlib (Data Plotting)</h4>
+            <p>Used to create static, interactive, and animated charts in Python (e.g., <code>plt.bar()</code>, <code>plt.scatter()</code>, <code>plt.show()</code>).</p>
+          </div>
+        `
+      },
+      {
+        id: "ch5_1_ai_ml_concept",
+        title: "Lesson 5.1 — Concept of AI and Machine Learning (ML)",
+        short: "AI definition, goals, Turing Test, and ML categories (Supervised, Unsupervised, Reinforcement Learning). (Period: 5 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🤖 Concept of Artificial Intelligence (AI)</h4>
+            <p>Artificial Intelligence is the branch of computer science that builds systems capable of simulating human intelligence—such as learning, reasoning, planning, and vision.</p>
+            <p><strong>The Turing Test:</strong> Proposed by Alan Turing in 1950, it tests if a computer can exhibit human-like intelligent behavior during natural language conversations.</p>
+
+            <h4>🧠 Machine Learning (ML) Sub-field</h4>
+            <p>Machine Learning is a subset of AI that trains computers to learn from datasets without being explicitly programmed. The three main types of ML are:</p>
+            <ul>
+              <li><strong>Supervised Learning:</strong> The system is trained on labeled data with known target outputs (e.g., Email Spam Filters).</li>
+              <li><strong>Unsupervised Learning:</strong> The system groups unlabeled data to find hidden patterns or clusters (e.g., Customer Shopping Groups).</li>
+              <li><strong>Reinforcement Learning:</strong> The system learns by trial and error using a feedback loop of rewards and penalties.</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: "ch5_2_learning_techniques",
+        title: "Lesson 5.2 — Concept of Learning Techniques in Machine",
+        short: "Dataset structures (training vs testing split), Classification, Regression, and Clustering. (Period: 3 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>📊 Dataset Splits: Training vs Testing</h4>
+            <p>Before training a machine learning model, datasets are split into two groups:</p>
+            <ul>
+              <li><strong>Training Dataset:</strong> The data used to build and train the model (typically 70-80% of the dataset).</li>
+              <li><strong>Testing Dataset:</strong> Unseen data used to evaluate how well the model predicts new entries.</li>
+            </ul>
+
+            <h4>⚙️ Common Machine Learning Tasks</h4>
+            <p>Different tasks require different ML techniques:</p>
+            <div class="type-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 15px 0;">
+              <div class="type-chip">
+                <strong>Classification:</strong>
+                <p>Predicts a categorical class or label (e.g., classifying an email as Spam or Not Spam).</p>
+              </div>
+              <div class="type-chip">
+                <strong>Regression:</strong>
+                <p>Predicts continuous numerical values (e.g., predicting house prices based on size).</p>
+              </div>
+              <div class="type-chip">
+                <strong>Clustering:</strong>
+                <p>Groups similar, unlabeled data points based on their features (e.g., document sorting).</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "ch5_3_ai_robotics",
+        title: "Lesson 5.3 — Concept of A.I. in Robotics",
+        short: "Robotic components (sensors, actuators, controllers) and industrial vs autonomous service robots. (Period: 3 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>🤖 AI Integration in Robotics</h4>
+            <p>While traditional robots run pre-programmed instructions, AI-powered robots use sensors to make real-time decisions in changing environments.</p>
+
+            <h4>⚙️ Core Components of a Robot</h4>
+            <ul>
+              <li><strong>Sensors (Inputs):</strong> Devices that collect information about the environment (e.g., Ultrasonic rangefinders, LIDAR, Cameras, Gyroscopes).</li>
+              <li><strong>Actuators (Outputs):</strong> The motors and mechanisms that move the robot (e.g., wheels, robotic arms, gears).</li>
+              <li><strong>Controller (Brain):</strong> The central processor that reads sensor data and controls the actuators.</li>
+            </ul>
+
+            <h4>🏢 Types of Robots</h4>
+            <ul>
+              <li><strong>Industrial Robots:</strong> Pre-programmed arms used in manufacturing to weld, paint, or assemble parts. High speed and precision.</li>
+              <li><strong>Service Robots:</strong> Autonomous or semi-autonomous robots that assist humans (e.g., vacuum cleaners like Roombas, delivery robots, humanoids).</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: "ch5_4_generative_ai",
+        title: "Lesson 5.4 — Concept of Generative A.I.",
+        short: "Generative AI, Large Language Models (LLMs), neural networks, and ethical challenges (deepfakes, copyright). (Period: 2 days)",
+        body: `
+          <div class="lesson-section">
+            <h4>✨ What is Generative AI?</h4>
+            <p>Generative AI refers to algorithms (such as Generative Adversarial Networks and Transformers) that create new content—including text, images, audio, video, and code—based on training datasets.</p>
+
+            <h4>🧠 Large Language Models (LLMs)</h4>
+            <p>LLMs are neural networks trained on massive text datasets to process and generate natural language (e.g., Google's Gemini, OpenAI's ChatGPT).</p>
+
+            <h4>🛡️ Ethical Challenges and Concerns</h4>
+            <p>The rapid rise of Generative AI presents several ethical issues:</p>
+            <ul>
+              <li><strong>Deepfakes:</strong> Realistic but fake video or audio clips that can spread misinformation.</li>
+              <li><strong>Copyright Infringement:</strong> AI models trained on copyrighted materials without the creator's permission.</li>
+              <li><strong>Plagiarism:</strong> Using AI-generated work and passing it off as original.</li>
+              <li><strong>Algorithmic Bias:</strong> AI models replicating biases found in their training data.</li>
+            </ul>
+          </div>
+        `
+      }
+    ];:</strong> Virtual lessons and distance courses, e.g., Google Classroom, Zoom, and Google Meet.</p>
           </div>
         `
       }
@@ -821,7 +1186,8 @@ finally:
 
       if (isMockMode) {
         let list = getLocalStore("mock_syllabus_chapters", []);
-        if (list.length === 0) {
+        // Check if any old chapter exists, filter them out to force a clean re-seed
+        if (list.length === 0 || list.some(ch => OLD_CHAPTER_IDS.includes(ch.id))) {
           list = [...DEFAULT_BOOK_SYLLABUS];
           setLocalStore("mock_syllabus_chapters", list);
         }
@@ -829,21 +1195,32 @@ finally:
       } else {
         db.collection("chapters").get().then((snapshot) => {
           const list = [];
+          const deletePromises = [];
           snapshot.forEach(doc => {
-            list.push(doc.data());
+            if (OLD_CHAPTER_IDS.includes(doc.id)) {
+              deletePromises.push(db.collection("chapters").doc(doc.id).delete());
+            } else {
+              list.push(doc.data());
+            }
           });
-          if (list.length === 0) {
-            // Seed defaults first
-            const promises = DEFAULT_BOOK_SYLLABUS.map((ch, idx) => {
-              const withOrder = Object.assign({ order: idx }, ch);
-              return db.collection("chapters").doc(ch.id).set(withOrder);
-            });
-            Promise.all(promises).then(() => {
+          if (deletePromises.length > 0) {
+            Promise.all(deletePromises).then(() => {
               loadChaptersToSelectorAndList();
             });
           } else {
-            list.sort((a, b) => (a.order || 0) - (b.order || 0));
-            populateChapterControlStates(list);
+            if (list.length === 0) {
+              // Seed defaults first
+              const promises = DEFAULT_BOOK_SYLLABUS.map((ch, idx) => {
+                const withOrder = Object.assign({ order: idx }, ch);
+                return db.collection("chapters").doc(ch.id).set(withOrder);
+              });
+              Promise.all(promises).then(() => {
+                loadChaptersToSelectorAndList();
+              });
+            } else {
+              list.sort((a, b) => (a.order || 0) - (b.order || 0));
+              populateChapterControlStates(list);
+            }
           }
         }).catch(err => {
           appendSystemTraceLog("LOAD_ERR", "Failed retrieving chapters: " + err.message);
@@ -982,11 +1359,20 @@ finally:
         loadChaptersToSelectorAndList();
         createToastNotification("Textbook chapters re-seeded successfully.");
       } else {
-        const promises = DEFAULT_BOOK_SYLLABUS.map((ch, idx) => {
-          const withOrder = Object.assign({ order: idx }, ch);
-          return db.collection("chapters").doc(ch.id).set(withOrder);
-        });
-        Promise.all(promises).then(() => {
+        // We should first clear out old chapters to make sure we don't end up with old + new chapters
+        db.collection("chapters").get().then((snapshot) => {
+          const deletePromises = [];
+          snapshot.forEach(doc => {
+            deletePromises.push(db.collection("chapters").doc(doc.id).delete());
+          });
+          return Promise.all(deletePromises);
+        }).then(() => {
+          const promises = DEFAULT_BOOK_SYLLABUS.map((ch, idx) => {
+            const withOrder = Object.assign({ order: idx }, ch);
+            return db.collection("chapters").doc(ch.id).set(withOrder);
+          });
+          return Promise.all(promises);
+        }).then(() => {
           createToastNotification("Textbook chapters successfully re-seeded into Firestore.");
           loadChaptersToSelectorAndList();
         }).catch(err => {
